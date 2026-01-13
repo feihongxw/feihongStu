@@ -102,8 +102,6 @@ public class StuController {
         }
         String saddress=hr.getParameter("saddress");
         saddress = (saddress == null || saddress.trim().isEmpty()) ? null : saddress;
-        HttpSession session = hr.getSession();
-        session.setAttribute("name", "feihong");
         ModelAndView modelAndView = new ModelAndView();
         //List<Student> studentList = stuInterface.QuertAll();
         List<Student> studentList = stuInterface.QuertByContion(sname,sage,saddress);
@@ -120,6 +118,10 @@ public class StuController {
     @Bak4All(tname = Utils.TABLENAME_STU, type = Utils.TYPEDEL, keyid = Utils.TABLENAME_STU_KEY, insertValus = BakAll.BAKALL4STU,dygx = BakAll.BAKALL4STU20)
     public ModelAndView del(HttpServletRequest request) {
         int sno = Integer.parseInt(request.getParameter("sno"));
+        if(sno==1){
+            //admin用户禁止删除
+            return new ModelAndView("redirect:/Display");
+        }
         String id = "stu:" + sno;
         //查询缓存中是否存在，若存在则删除redisUtils.remove(id)方法中有先判断是否存在
         redisUtils.remove(id);
