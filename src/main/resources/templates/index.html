@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel导入导出系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .countdown-text {
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <!-- 警报消息 -->
+    <div th:if="${message}"
+         th:classappend="'alert-' + ${alertType}"
+         class="alert alert-dismissible fade show"
+         role="alert"
+         id="autoCloseAlert">
+        <span th:text="${message}"></span>
+        <span id="alertCountdown" class="countdown-text">5秒后关闭</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <h1 class="mb-4">Excel导入导出系统</h1>
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            测试数据生成
+        </div>
+        <div class="card-body">
+            <form th:action="@{/excel/generate}" method="get">
+                <div class="mb-3">
+                    <label for="count" class="form-label">生成数据条数</label>
+                    <input type="number" class="form-control" id="count" name="count" value="10000" min="1">
+                </div>
+                <button type="submit" class="btn btn-primary">生成测试数据</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            Excel导出
+        </div>
+        <div class="card-body">
+            <form th:action="@{/excel/export}" method="get">
+            <input type="text" class="form-control" id="tname" name="tname" >
+<!--            <a th:href="@{/excel/export}" class="btn btn-success">导出Excel</a>-->
+                <button type="submit" class="btn btn-success">导出Excel</button>
+            <p class="mt-2">点击按钮导出所有数据到Excel文件,支持导出所有表，输入正确的表名，不输入导出excel_data表</p>
+            </form>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            Excel导入
+        </div>
+        <div class="card-body">
+            <form th:action="@{/excel/import}" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="file" class="form-label">选择Excel文件</label>
+                    <input class="form-control" type="file" id="file" name="file" accept=".xlsx">
+                </div>
+                <button type="submit" class="btn btn-info">导入Excel</button>
+            </form>
+            <p class="mt-2">Excel文件应包含三列：名称、ID、地址，只导入excel_data表</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const alert = document.getElementById('autoCloseAlert');
+        const countdownElement = document.getElementById('alertCountdown');
+
+        if (alert && countdownElement) {
+            let secondsLeft = 5;
+
+            // 每秒更新一次倒计时
+            const countdownInterval = setInterval(() => {
+                secondsLeft--;
+                countdownElement.textContent = secondsLeft + '秒后关闭';
+
+                if (secondsLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    // 用 Bootstrap 的方式关闭 Alert
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }
+            }, 1000);
+        }
+    });
+</script>
+</body>
+</html>

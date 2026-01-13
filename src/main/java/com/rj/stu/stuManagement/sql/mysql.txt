@@ -1,0 +1,263 @@
+cmd
+mysql -u root -p
+feihongxw
+
+
+<SQL>
+SELECT
+    table_schema AS 'Database',
+    ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) AS 'Size (MB)'
+FROM
+    information_schema.TABLES
+GROUP BY
+    table_schema;
+
+输出示例：
+
++--------------------+-----------+
+| Database           | Size (MB) |
++--------------------+-----------+
+| information_schema |      0.17 |
+| mysql              |      3.51 |
+| performance_schema |      0.00 |
+| sys                |      0.01 |
+| your_database      |    245.76 |
++--------------------+-----------+
+
+数据库操作
+<SQL>
+-- 显示所有数据库
+SHOW DATABASES;
+
+-- 创建数据库
+CREATE DATABASE dbname;
+
+-- 使用数据库
+USE dbname;
+
+-- 删除数据库
+DROP DATABASE dbname;
+
+ 表操作
+<SQL>
+-- 显示当前数据库中的表
+SHOW TABLES;
+
+-- 创建表
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 查看表结构
+DESCRIBE users;
+
+-- 删除表
+DROP TABLE users;
+
+二、数据操作语句 (CRUD)
+1. 插入数据 (INSERT)
+<SQL>
+-- 插入单条数据
+INSERT INTO users (username, email) VALUES ('john_doe', 'john@example.com');
+
+-- 插入多条数据
+INSERT INTO users (username, email) VALUES
+('jane_doe', 'jane@example.com'),
+('bob_smith', 'bob@example.com');
+2. 查询数据 (SELECT)
+<SQL>
+-- 基本查询
+SELECT * FROM users;
+
+-- 条件查询
+SELECT username, email FROM users WHERE id > 5;
+
+-- 排序
+SELECT * FROM users ORDER BY created_at DESC;
+
+-- 限制结果
+SELECT * FROM users LIMIT 10 OFFSET 5; -- 跳过前5条，取10条
+
+-- 聚合函数
+SELECT COUNT(*) as total_users FROM users;
+SELECT AVG(age) as avg_age FROM users;
+3. 更新数据 (UPDATE)
+<SQL>
+UPDATE users SET email = 'new_email@example.com' WHERE id = 1;
+
+-- 更新多个字段
+UPDATE users
+SET username = 'new_name', email = 'new_email@example.com'
+WHERE id = 1;
+4. 删除数据 (DELETE)
+<SQL>
+DELETE FROM users WHERE id = 1;
+
+-- 清空表
+TRUNCATE TABLE users; -- 更快且重置自增ID
+三、高级查询
+1. 联合查询 (JOIN)
+<SQL>
+-- 内连接
+SELECT users.username, orders.order_date
+FROM users
+INNER JOIN orders ON users.id = orders.user_id;
+
+-- 左连接
+SELECT users.username, orders.order_date
+FROM users
+LEFT JOIN orders ON users.id = orders.user_id;
+2. 分组 (GROUP BY)
+<SQL>
+SELECT department, COUNT(*) as employee_count
+FROM employees
+GROUP BY department;
+3. 子查询
+<SQL>
+SELECT username
+FROM users
+WHERE id IN (SELECT user_id FROM orders WHERE amount > 100);
+四、索引与优化
+1. 创建索引
+<SQL>
+-- 普通索引
+CREATE INDEX idx_username ON users(username);
+
+-- 唯一索引
+CREATE UNIQUE INDEX idx_email ON users(email);
+
+-- 复合索引
+CREATE INDEX idx_name_age ON users(last_name, age);
+2. 分析查询性能
+<SQL>
+EXPLAIN SELECT * FROM users WHERE username = 'john_doe';
+五、事务管理
+<SQL>
+-- 开启事务
+START TRANSACTION;
+
+-- 执行SQL语句
+INSERT INTO accounts (user_id, balance) VALUES (1, 1000);
+UPDATE accounts SET balance = balance - 100 WHERE user_id = 1;
+
+-- 提交或回滚
+COMMIT;
+-- 或
+ROLLBACK;
+六、用户与权限管理
+<SQL>
+-- 创建用户
+CREATE USER 'newuser'@'localhost' IDENTIFIED BY 'password';
+
+-- 授予权限
+GRANT ALL PRIVILEGES ON dbname.* TO 'newuser'@'localhost';
+GRANT SELECT, INSERT ON dbname.* TO 'newuser'@'localhost';
+
+-- 刷新权限
+FLUSH PRIVILEGES;
+
+-- 查看权限
+SHOW GRANTS FOR 'newuser'@'localhost';
+
+-- 撤销权限
+REVOKE ALL PRIVILEGES ON dbname.* FROM 'newuser'@'localhost';
+
+-- 删除用户
+DROP USER 'newuser'@'localhost';
+七、备份与恢复
+1. 命令行备份
+<BASH>
+# 备份整个数据库
+
+
+mysqldump -u username -p dbname > dbname_backup.sql
+
+<CMD>
+mysqldump -u root -p demo > "D:\work\soft\mysql\demo20260110.sql"
+# 备份特定表
+mysqldump -u username -p dbname table1 table2 > tables_backup.sql
+
+# 备份所有数据库
+mysqldump -u username -p --all-databases > all_dbs_backup.sql
+2. 命令行恢复
+<BASH>
+mysql -u username -p dbname < dbname_backup.sql
+
+CREATE DATABASE demo;--如何删除了库
+mysql -u root -p demo < "D:\work\soft\mysql\demo20260110.sql"
+八、MySQL 配置优化
+1. 主要配置文件参数 (my.cnf/my.ini)
+<INI>
+[mysqld]
+# 内存配置
+innodb_buffer_pool_size = 4G  # 通常是总内存的50-70%
+key_buffer_size = 256M
+
+# 连接设置
+max_connections = 200
+thread_cache_size = 50
+
+# InnoDB设置
+innodb_log_file_size = 512M
+innodb_flush_log_at_trx_commit = 1  # 最高安全性(1), 或2/0为提高性能
+
+# 查询缓存(MySQL 8.0已移除)
+query_cache_type = 0
+query_cache_size = 0
+2. 状态监控
+<SQL>
+-- 查看运行状态
+SHOW STATUS;
+
+-- 查看变量设置
+SHOW VARIABLES;
+
+-- 查看进程列表
+SHOW PROCESSLIST;
+九、MySQL 8.0+ 新特性
+1. 窗口函数
+<SQL>
+SELECT
+    username,
+    salary,
+    AVG(salary) OVER (PARTITION BY department) as dept_avg_salary,
+    RANK() OVER (ORDER BY salary DESC) as salary_rank
+FROM employees;
+2. 公用表表达式 (CTE)
+<SQL>
+WITH department_stats AS (
+    SELECT
+        department,
+        AVG(salary) as avg_salary,
+        COUNT(*) as emp_count
+    FROM employees
+    GROUP BY department
+)
+SELECT * FROM department_stats WHERE emp_count > 10;
+3. JSON 支持
+<SQL>
+-- 创建JSON类型列
+CREATE TABLE products (
+    id INT PRIMARY KEY,
+    details JSON
+);
+
+-- 插入JSON数据
+INSERT INTO products VALUES (1, '{"name": "Laptop", "price": 999.99, "specs": {"ram": "16GB", "storage": "512GB"}}');
+
+-- 查询JSON字段
+SELECT details->>"$.name" as product_name FROM products;
+
+-- JSON函数
+SELECT JSON_EXTRACT(details, '$.specs.ram') as ram FROM products;
+
+
+MySQL 查看当前正在执行的 SQL 语句
+要查看 MySQL 中当前正在执行的所有 SQL 语句，可以使用以下几种方法：
+
+使用 SHOW PROCESSLIST 命令
+<SQL>
+SHOW FULL PROCESSLIST;

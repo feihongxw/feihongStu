@@ -1,0 +1,46 @@
+Spring Bean 生命周期详解
+Spring Bean 的生命周期是 Spring 容器管理 Bean 对象从创建到销毁的完整过程，包含多个关键阶段和扩展点。以下是 Spring Bean 生命周期的主要阶段和相关接口：
+
+1. ‌定义阶段‌
+BeanDefinition 解析‌：通过 XML、注解或 Java 配置解析 Bean 的元数据（如类名、作用域、依赖项、初始化方法等），生成 BeanDefinition
+对象并存储在容器的 BeanDefinitionMap 中。
+2. ‌实例化阶段‌
+Bean 实例化‌：容器根据 BeanDefinition 创建 Bean 对象（通过 createBean 方法）。
+包装在 BeanWrapper‌：实例化对象被包装在 BeanWrapper 中，提供属性设置接口。
+3. ‌属性填充阶段‌
+依赖注入‌：通过 BeanWrapper 接口完成属性注入。
+Aware 接口注入‌：检测 Bean 是否实现 BeanNameAware、BeanFactoryAware、ApplicationContextAware 等接口，并注入相关实例。
+4. ‌初始化阶段‌
+BeanPostProcessor 处理‌：在初始化前执行自定义逻辑（如修改 Bean 实例）。
+初始化回调‌：执行 InitializingBean 接口的 afterPropertiesSet 方法、init-method 方法或 @PostConstruct 注解方法。
+5. ‌使用阶段‌
+Bean 可用‌：Bean 已经初始化完成，可被应用程序使用。
+6. ‌销毁阶段‌
+销毁回调‌：执行 DisposableBean 接口的 destroy 方法、destroy-method 方法或 @PreDestroy 注解方法。
+关键扩展点
+BeanFactoryPostProcessor‌：在 Bean 工厂标准初始化后修改 Bean 定义。
+InstantiationAwareBeanPostProcessor‌：在 Bean 实例化前后执行自定义逻辑。
+生命周期流程图
+mermaid
+Copy Code
+graph TD
+    A[定义阶段] --> B[实例化阶段]
+    B --> C[属性填充阶段]
+    C --> D[初始化阶段]
+    D --> E[使用阶段]
+    E --> F[销毁阶段]
+示例代码
+java
+Copy Code
+public class Person implements BeanNameAware, InitializingBean, DisposableBean {
+    public Person() { System.out.println("构造器调用"); }
+    public void setBeanName(String name) { System.out.println("BeanNameAware接口"); }
+    public void afterPropertiesSet() { System.out.println("InitializingBean接口"); }
+    public void destroy() { System.out.println("DisposableBean接口"); }
+}
+关键接口
+BeanFactoryPostProcessor：修改 Bean 定义。
+BeanPostProcessor：在 Bean 初始化前后执行自定义逻辑。
+InitializingBean：执行初始化回调。
+DisposableBean：执行销毁回调。
+通过理解这些阶段和接口，开发者可

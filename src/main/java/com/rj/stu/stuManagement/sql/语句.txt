@@ -1,0 +1,75 @@
+常用添加字段示例
+1. 添加普通字段
+<SQL>
+-- 添加一个 VARCHAR 类型字段
+ALTER TABLE users ADD COLUMN nickname VARCHAR(50);
+
+-- 添加一个 INT 类型字段并设为 NOT NULL
+ALTER TABLE products ADD COLUMN stock_count INT NOT NULL;
+
+-- 添加一个 DECIMAL 字段并设置默认值
+ALTER TABLE orders ADD COLUMN tax_amount DECIMAL(10,2) DEFAULT 0.00;
+2. 指定字段位置
+<SQL>
+-- 添加字段到表的第一列
+ALTER TABLE employees ADD COLUMN employee_id INT FIRST;
+
+-- 添加字段到指定字段之后
+ALTER TABLE customers ADD COLUMN credit_level VARCHAR(20) AFTER email;
+3. 添加带约束的字段
+<SQL>
+-- 添加自增主键字段
+ALTER TABLE students ADD COLUMN id INT AUTO_INCREMENT PRIMARY KEY FIRST;
+
+-- 添加 UNIQUE 约束字段
+ALTER TABLE members ADD COLUMN username VARCHAR(30) UNIQUE;
+
+-- 添加带检查约束的字段(MySQL 8.0+)
+ALTER TABLE products ADD COLUMN discount_rate DECIMAL(3,2) CHECK (discount_rate BETWEEN 0 AND 1);
+4. 添加时间类型字段
+<SQL>
+-- 添加 DATETIME 字段并设置默认当前时间(MySQL 5.6.5+)
+ALTER TABLE logs ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP;
+
+-- 添加 TIMESTAMP 字段并自动更新
+ALTER TABLE messages ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+5. 同时添加多个字段
+<SQL>
+ALTER TABLE users
+ADD COLUMN birth_date DATE AFTER username,
+ADD COLUMN points INT DEFAULT 0,
+ADD COLUMN is_vip TINYINT(1) DEFAULT 0;
+特殊场景用法
+1. 添加外键字段
+<SQL>
+ALTER TABLE orders ADD COLUMN customer_id INT;
+ALTER TABLE orders ADD FOREIGN KEY (customer_id) REFERENCES customers(id);
+2. 添加 JSON 类型字段(MySQL 5.7+)
+<SQL>
+ALTER TABLE products ADD COLUMN attributes JSON;
+3. 添加计算列(MySQL 5.7+)
+<SQL>
+ALTER TABLE invoices
+ADD COLUMN subtotal DECIMAL(10,2),
+ADD COLUMN tax DECIMAL(10,2),
+ADD COLUMN total DECIMAL(10,2) AS (subtotal + tax);
+4. 添加 ENUM 类型字段
+<SQL>
+ALTER TABLE tasks ADD COLUMN status ENUM('pending', 'in_progress', 'completed') DEFAULT 'pending';
+注意事项
+添加字段会影响大表的性能，建议在低峰期操作
+
+添加 NOT NULL 字段时，必须指定默认值或允许 NULL
+
+添加字段前检查是否存在：
+
+<SQL>
+SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = '数据库名' AND TABLE_NAME = '表名';
+MySQL 8.0 支持即时添加列（ALGORITHM=INSTANT）：
+
+<SQL>
+ALTER TABLE users ADD COLUMN last_login DATETIME ALGORITHM=INSTANT;
+谨慎添加索引，大数据量表的索引会占用磁盘空间并影响写入性能
+
+这些 SQL 语句涵盖了大多数日常添加字段的需求，可根据实际情况选择使用。

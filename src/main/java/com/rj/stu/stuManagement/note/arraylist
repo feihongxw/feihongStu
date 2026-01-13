@@ -1,0 +1,6 @@
+不指定容量，初始值10，超过后扩容，1.5倍，old+(old>>1)
+头插 linkedlist快，arraylist要移动所有元素
+尾插 可能触发扩容  ，但是linekdlist 要遍历到最后 ，arraylist性能更好一点
+中间插要看具体的位置
+批量插 arraylist 要好
+

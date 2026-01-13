@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel导入导出系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <div th:if="${message}"
+         th:classappend="'alert-' + ${alertType}"
+         class="alert alert-dismissible fade show"
+         role="alert"
+         id="autoCloseAlert"> <!-- 添加一个 ID 方便 JS 操作 -->
+        <span th:text="${message}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</head>
+<body>
+<div class="container mt-5">
+    <h1 class="mb-4">Excel导入导出系统</h1>
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            测试数据生成
+        </div>
+        <div class="card-body">
+            <form th:action="@{/excel/generate}" method="get">
+                <div class="mb-3">
+                    <label for="count" class="form-label">生成数据条数</label>
+                    <input type="number" class="form-control" id="count" name="count" value="10000" min="1">
+                </div>
+                <button type="submit" class="btn btn-primary">生成测试数据</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            Excel导出
+        </div>
+        <div class="card-body">
+
+            <a th:href="@{/excel/export}" class="btn btn-success">导出Excel</a>
+            <p class="mt-2">点击按钮导出所有数据到Excel文件</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            Excel导入
+        </div>
+        <div class="card-body">
+            <form th:action="@{/excel/import}" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="file" class="form-label">选择Excel文件</label>
+                    <input class="form-control" type="file" id="file" name="file" accept=".xlsx">
+                </div>
+                <button type="submit" class="btn btn-info">导入Excel</button>
+            </form>
+            <p class="mt-2">Excel文件应包含三列：名称、ID、地址</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- 添加 JavaScript：3秒后自动关闭 -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const alert = document.getElementById('autoCloseAlert');
+        if (alert) {
+            setTimeout(() => {
+                // 用 Bootstrap 的方式关闭 Alert
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 10000); // 10秒后关闭（3000ms）
+        }
+    });
+</script>
+</body>
+</html>

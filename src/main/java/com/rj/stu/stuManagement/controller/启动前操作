@@ -1,0 +1,20 @@
+redis启动：
+D:\work\tools\redis\Redis-x64-3.2.100
+cmd
+redis-server.exe redis.windows.conf
+(cmd窗口别关)
+
+
+Excel导入导出系统
+http://localhost:8080/
+学生信息
+http://localhost:8080/Display
+文件上传下载
+http://localhost:8080/files
+
+rabbitmq:
+生成队列与信息
+http://localhost:8080/rabbitmqsend
+可视化管理界面
+http://localhost:15672/
+guest/guest

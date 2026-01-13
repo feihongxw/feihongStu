@@ -1,0 +1,67 @@
+package com.rj.stu.stuManagement.aspect;
+
+import com.rj.stu.stuManagement.anontation.Log;
+import com.rj.stu.stuManagement.entity.Logs;
+import com.rj.stu.stuManagement.entity.Sqls;
+import com.rj.stu.stuManagement.utils.Utils;
+import com.rj.stu.stuManagement.utime.UtimeAnnotation;
+import com.rj.stu.stuManagement.utime.UtimeEntity;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.After;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.servlet.ModelAndView;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+@Aspect
+@Component
+public class UtimeAop {
+    @Pointcut("@annotation(com.rj.stu.stuManagement.utime.UtimeAnnotation)")
+    public void addLogs() {
+    }
+
+    @Around("addLogs()")
+    public Object addLogs(ProceedingJoinPoint point) throws Throwable {
+        Method method = ((MethodSignature) point.getSignature()).getMethod();
+        UtimeAnnotation log = method.getAnnotation(UtimeAnnotation.class);
+        Object proceed = null;
+
+            ServletRequestAttributes sa = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            HttpServletRequest hr = sa.getRequest();
+            HttpSession session = hr.getSession();
+            String count=hr.getParameter("count");
+
+            long startTime = System.currentTimeMillis();
+
+
+            //方法执行完成
+            Object obj=point.proceed();
+            Long et = System.currentTimeMillis();
+
+            ConcurrentHashMap<Integer, Object> map = new ConcurrentHashMap<>();
+            String sql = "INSERT INTO ustiem (utype, udescribe,umodifytime,usehs) VALUES (?,?,?,?)";
+            map.put(1, log.type());
+            map.put(2, log.describe()+" table:"+log.tname());
+            java.util.Date utilDate = new java.util.Date();
+            java.sql.Timestamp timestamp = new java.sql.Timestamp(utilDate.getTime());
+            map.put(3,timestamp);
+            map.put(4, (int) (et - startTime));
+
+            Utils.InsertUpdateDelete(sql, map);
+            Utils.getColumn(log.tname());
+
+        return obj;
+
+    }
+}

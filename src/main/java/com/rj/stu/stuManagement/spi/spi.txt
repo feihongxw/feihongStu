@@ -1,0 +1,3 @@
+测试spi(java spi)
+在resources下新建services目录，在下新建接口的全路径名字的文件com.rj.stu.stuManagement.spi.Service4Spi
+在此文件下填写要调用的实现类全路径名，单个、多个都行

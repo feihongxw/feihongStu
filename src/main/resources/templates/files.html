@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .action-buttons .btn {
+            margin-right: 5px;
+        }
+        .action-buttons .btn:last-child {
+            margin-right: 0;
+        }
+        .btn[disabled] {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            border-color: #dee2e6;
+        }
+
+        /* 自定义模态框样式 */
+        .custom-modal .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .custom-modal .modal-header {
+            border-bottom: none;
+            padding: 1.5rem 1.5rem 0.5rem;
+        }
+
+        .custom-modal .modal-body {
+            padding: 0 1.5rem 1rem;
+            font-size: 1.05rem;
+        }
+
+        .custom-modal .modal-footer {
+            border-top: none;
+            padding: 0 1.5rem 1.5rem;
+            justify-content: center;
+        }
+
+        .custom-modal .close-btn {
+            background-color: #6c757d;
+            color: white;
+            border-radius: 6px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .custom-modal .close-btn:hover {
+            background-color: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        .custom-modal.success .modal-header {
+            color: #2ecc71;
+        }
+
+        .custom-modal.error .modal-header {
+            color: #e74c3c;
+        }
+
+        .modal-icon {
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <h1 class="mb-4">File Management</h1>
+
+    <!-- 上传表单 -->
+    <div class="card-body">
+        <form th:action="@{/files/upload}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="sno" th:value="${sno}">
+            <div class="mb-3">
+                <input type="file" class="form-control" name="file" required>
+            </div>
+            <div class="d-flex justify-content-start">
+                <button type="submit" class="btn btn-primary me-2">Upload</button>
+                <!-- 添加的返回按钮 -->
+                <a th:href="@{/Display}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- 文件列表 -->
+    <div class="card">
+        <div class="card-header">File List</div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>File Name</th>
+                    <th>Size</th>
+                    <th>Upload Time</th>
+                    <th>Owner</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="file : ${files}">
+                    <td th:text="${file.fileId}"></td>
+                    <td th:text="${file.fileName}"></td>
+                    <td th:text="
+                           ${file.fileSize < 1048576} ?
+                           ${#numbers.formatDecimal(file.fileSize/1024, 1, 2) + ' KB'} :
+                           (${file.fileSize >= 1073741824} ?
+                            ${#numbers.formatDecimal(file.fileSize/1024/1024/1024, 1, 2) + ' GB'} :
+                            ${#numbers.formatDecimal(file.fileSize/1024/1024, 1, 2) + ' MB'})">
+                    </td>
+                    <td th:text="${#dates.format(file.uploadTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                    <td th:text="${file.ownerId != null} ? 'Yes' : 'No'"></td>
+                    <td class="action-buttons">
+                        <!-- 下载按钮 -->
+                        <a th:href="@{/files/download/{id}(id=${file.fileId})}" class="btn btn-sm btn-success">
+                            <i class="bi bi-download"></i> Download
+                        </a>
+
+                        <!-- 当sno=1时显示所有删除按钮 -->
+                        <span th:if="${sno == '1'}">
+                            <form th:action="@{/files/delete/{id}(id=${file.fileId})}" method="post" style="display: inline-block;">
+                                <input type="hidden" name="sno" th:value="${sno}">
+                                <button type="submit" class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Are you sure you want to delete this file?');">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </span>
+
+                        <!-- 其他sno值时，仅文件所有者可以删除 -->
+                        <span th:unless="${sno == '1'}">
+                            <span th:if="${file.ownerId != null}">
+                                <form th:action="@{/files/delete/{id}(id=${file.fileId})}" method="post" style="display: inline-block;">
+                                    <input type="hidden" name="sno" th:value="${sno}">
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                            onclick="return confirm('Are you sure you want to delete this file?');">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </span>
+                            <span th:unless="${file.ownerId != null}">
+                                <button class="btn btn-sm btn-secondary" disabled title="Only owner can delete">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </span>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 成功消息模态框 -->
+<div class="modal fade custom-modal success" id="successModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="bi bi-check-circle-fill modal-icon"></i>
+                <h5 class="modal-title">Success</h5>
+            </div>
+            <div class="modal-body">
+                <p id="successMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="close-btn" data-bs-dismiss="modal">
+                    <i class="bi bi-check"></i> OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 错误消息模态框 -->
+<div class="modal fade custom-modal error" id="errorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="bi bi-exclamation-triangle-fill modal-icon"></i>
+                <h5 class="modal-title">Error</h5>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="close-btn" data-bs-dismiss="modal">
+                    <i class="bi bi-x"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加Bootstrap图标 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:inline="javascript">
+    // 页面加载时确保URL有sno参数
+    if(!window.location.search.includes('sno=') && /*[[${sno}]]*/ '') {
+        const newUrl = window.location.pathname + '?sno=' + encodeURIComponent(/*[[${sno}]]*/ '');
+        window.history.replaceState(null, '', newUrl);
+    }
+
+    // 页面加载完成后显示消息弹窗
+    document.addEventListener('DOMContentLoaded', function() {
+        const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+        const errorModal = new bootstrap.Modal(document.getElementById('errorModal'));
+
+        // 显示成功消息
+        const message = /*[[${message}]]*/ '';
+        if (message) {
+            document.getElementById('successMessage').textContent = message;
+            successModal.show();
+
+            // 3秒后自动关闭
+            setTimeout(() => {
+                successModal.hide();
+            }, 3000);
+        }
+
+        // 显示错误消息
+        const error = /*[[${error}]]*/ '';
+        if (error) {
+            document.getElementById('errorMessage').textContent = error;
+            errorModal.show();
+
+            // 3秒后自动关闭
+            setTimeout(() => {
+                errorModal.hide();
+            }, 3000);
+        }
+    });
+</script>
+</body>
+</html>

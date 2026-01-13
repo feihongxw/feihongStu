@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生登录系统</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 350px;
+        }
+        .login-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 24px;
+            font-weight: 500;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .form-group input:focus {
+            border-color: #4a90e2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-bottom: 15px;
+        }
+        .submit-btn:hover {
+            background-color: #3a80d2;
+        }
+        .forgot-password {
+            display: block;
+            text-align: right;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+        .forgot-password:hover {
+            color: #4a90e2;
+            text-decoration: underline;
+        }
+        .register-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+        }
+        .register-btn:hover {
+            background-color: #e0e0e0;
+            border-color: #ccc;
+        }
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="login-title">学生登录</div>
+    <form action="/toLogin" method="post" th:object="${stumodel.student}">
+        <div class="form-group">
+            <label for="sname">姓名</label>
+            <input type="text" id="sname" name="sname" th:value="*{sname}" placeholder="请输入您的姓名">
+        </div>
+        <div class="form-group">
+            <label for="spwd">密码</label>
+            <input type="password" id="spwd" name="spwd" th:value="*{spwd}" placeholder="请输入密码">
+            <a href="/resetPassword" class="forgot-password">重置密码</a>
+        </div>
+        <p class="error-message" th:text="${msg}" th:if="${msg}"></p>
+        <button type="submit" class="submit-btn">登录</button>
+        <a href="/addPage" class="register-btn">注册新账号</a>
+    </form>
+</div>
+</body>
+</html>
