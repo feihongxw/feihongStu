@@ -4,6 +4,17 @@ cmd
 redis-server.exe redis.windows.conf
 (cmd窗口别关)
 
+git
+cd /d/work/StuManagement/stuManagement
+git add .
+git commit -m "修改详细内容"
+
+查看提交历史
+git log
+回退到某次提交
+git reset --hard xxxxx
+
+
 
 Excel导入导出系统
 http://localhost:8080/
