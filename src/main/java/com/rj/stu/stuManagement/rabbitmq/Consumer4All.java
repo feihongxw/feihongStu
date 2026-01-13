@@ -2,6 +2,7 @@ package com.rj.stu.stuManagement.rabbitmq;
 
 import com.rabbitmq.client.Channel;
 
+import com.rj.stu.stuManagement.utime.UtimeAnnotation;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -16,9 +17,10 @@ public class Consumer4All {
     RabbitTemplate rabbitTemplate;
 
 
-    @RabbitListener(queues = {"jiandanmsg3"})
-    public void doMsg(String msg, Message message, Channel channel) throws Exception{
+    @RabbitListener(queues = {"dlx.queue"})
+    @UtimeAnnotation(add = true, tname = "dlx.queue", type = "insert", describe = "consumer delay message")
+    public void doMsg(Message message ) throws Exception{
         String body = new String(message.getBody(), StandardCharsets.UTF_8);
-        System.out.println("============================="+body);
+        System.out.println("已消费============================="+body);
     }
 }

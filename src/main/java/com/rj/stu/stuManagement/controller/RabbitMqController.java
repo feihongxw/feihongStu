@@ -1,6 +1,7 @@
 package com.rj.stu.stuManagement.controller;
 
 import com.rj.stu.stuManagement.utils.Utils;
+import com.rj.stu.stuManagement.utime.UtimeAnnotation;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -19,6 +20,9 @@ import java.util.Map;
 public class RabbitMqController {
     @Autowired
     RabbitTemplate rabbitTemplate;
+    @Autowired
+    private RabbitMqController selfProxy; // 注入自身代理
+    private final static String DLX_QUEUE = "dlx.queue";
     @RequestMapping("/rabbitmqsend")
     public String  sendmsg(Model model){
         MessageProperties messageProperties=new MessageProperties();
@@ -35,8 +39,23 @@ public class RabbitMqController {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedTime = now.format(formatter);
         model.addAttribute("message", "success！"+formattedTime);
+
+        selfProxy.sendDelayedMessage("发送延迟消息60",10000);
         return "success";
 
+    }
+    @UtimeAnnotation(add = true, tname = "dlx.queue", type = "insert", describe = "producer delay message")
+    public void sendDelayedMessage(String message, int delayInMillis) {
+        // 设置消息属性（TTL）
+        MessageProperties properties = new MessageProperties();
+        properties.setExpiration(String.valueOf(delayInMillis)); // 消息级别的TTL
+
+        // 创建消息
+        Message rabbitMessage = new Message(message.getBytes(), properties);
+
+        // 发送到延迟队列
+        rabbitTemplate.send("delay.queue", rabbitMessage);
+        System.out.println(" [x] Sent delayed message: " + message + " with TTL=" + delayInMillis + "ms");
     }
 
 }

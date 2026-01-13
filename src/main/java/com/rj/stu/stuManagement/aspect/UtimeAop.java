@@ -35,31 +35,44 @@ public class UtimeAop {
     public Object addLogs(ProceedingJoinPoint point) throws Throwable {
         Method method = ((MethodSignature) point.getSignature()).getMethod();
         UtimeAnnotation log = method.getAnnotation(UtimeAnnotation.class);
-        Object proceed = null;
+        // 1. 获取方法名称
+        String invokeMethod=point.getSignature().getName();
+        // 2. 获取方法的全限定名（类名+方法名）
+        String methodFullName = point.getSignature().getDeclaringTypeName() + "." + invokeMethod;
+        // 3. 获取方法的参数类型列表
+        MethodSignature signature = (MethodSignature) point.getSignature();
+        Method methods = signature.getMethod();
+        Class<?>[] parameterTypes = methods.getParameterTypes();
 
-            ServletRequestAttributes sa = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            HttpServletRequest hr = sa.getRequest();
-            HttpSession session = hr.getSession();
-            String count=hr.getParameter("count");
+        // 4. 获取方法的参数名（需要编译器保留参数名，即编译时加 `-parameters`）
+        String[] parameterNames = signature.getParameterNames();
 
-            long startTime = System.currentTimeMillis();
+        // 5. 获取方法的参数值（运行时传递的真实数据）
+        Object[] args = point.getArgs();
 
-
-            //方法执行完成
-            Object obj=point.proceed();
-            Long et = System.currentTimeMillis();
-
-            ConcurrentHashMap<Integer, Object> map = new ConcurrentHashMap<>();
-            String sql = "INSERT INTO ustiem (utype, udescribe,umodifytime,usehs) VALUES (?,?,?,?)";
-            map.put(1, log.type());
-            map.put(2, log.describe()+" table:"+log.tname());
-            java.util.Date utilDate = new java.util.Date();
-            java.sql.Timestamp timestamp = new java.sql.Timestamp(utilDate.getTime());
-            map.put(3,timestamp);
-            map.put(4, (int) (et - startTime));
-
-            Utils.InsertUpdateDelete(sql, map);
-            Utils.getColumn(log.tname());
+        String describe=methods.toString()+"参数值:";
+        String value="";
+        if(args.length>0){
+            for (int i=0;i<args.length;i++){
+                value+=","+args[i];
+            }
+        }
+        describe=describe+value.substring(1,value.length());
+        describe = describe.substring(0, Math.min(describe.length(), 200));
+        long startTime = System.currentTimeMillis();
+        //方法执行完成
+        Object obj=point.proceed();
+        Long et = System.currentTimeMillis();
+        ConcurrentHashMap<Integer, Object> map = new ConcurrentHashMap<>();
+        String sql = "INSERT INTO ustiem (utype, udescribe,umodifytime,usehs) VALUES (?,?,?,?)";
+        map.put(1, log.type());
+        map.put(2, describe);
+        java.util.Date utilDate = new java.util.Date();
+        java.sql.Timestamp timestamp = new java.sql.Timestamp(utilDate.getTime());
+        map.put(3,timestamp);
+        map.put(4, (int) (et - startTime));
+        Utils.InsertUpdateDelete(sql, map);
+        Utils.getColumn(log.tname());
 
         return obj;
 
