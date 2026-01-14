@@ -40,7 +40,9 @@ select * from files where owner_id=55;
 
 delete from    files where file_id=17;
 SHOW CREATE TABLE ustiem;
+
 select * from ustiem order by umodifytime desc;
+
 
 select count(*) from excel_data where name like '%Go%';
 select * from excel_data where name ="Tanesha Block";

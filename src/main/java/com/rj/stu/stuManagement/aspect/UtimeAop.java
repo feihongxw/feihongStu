@@ -50,15 +50,19 @@ public class UtimeAop {
         // 5. 获取方法的参数值（运行时传递的真实数据）
         Object[] args = point.getArgs();
 
-        String describe=methods.toString()+"参数值:";
+        String describe=methods.toString();
         String value="";
         if(args.length>0){
+            describe=describe+"参数值:";
             for (int i=0;i<args.length;i++){
                 value+=","+args[i];
             }
+            describe=describe+value.substring(1,value.length());
+            describe = describe.substring(0, Math.min(describe.length(), 200));
+        }else{
+
         }
-        describe=describe+value.substring(1,value.length());
-        describe = describe.substring(0, Math.min(describe.length(), 200));
+
         long startTime = System.currentTimeMillis();
         //方法执行完成
         Object obj=point.proceed();
