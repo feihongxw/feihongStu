@@ -11,13 +11,11 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @MapperScan("com.rj.stu.stuManagement.mapper")
 @MapperScan("com.rj.stu.stuManagement.excelinout")
 @Slf4j
-//@EnableAsync
 @EnableAspectJAutoProxy(exposeProxy = true)
 public class StuManagementApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(StuManagementApplication.class, args);
-		System.out.println("StuManagementApplication---------------------------------");
 		log.info("StuManagementApplication---------------------------------log");
 
 	}
