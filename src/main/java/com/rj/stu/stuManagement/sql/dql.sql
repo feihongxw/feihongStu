@@ -38,7 +38,6 @@ select * from files order by file_id desc;
 select * from files where file_name='rttyx500h1.rar';
 select * from files where owner_id=55;
 
-delete from    files where file_id=17;
 SHOW CREATE TABLE ustiem;
 
 select * from ustiem order by umodifytime desc;
@@ -51,7 +50,6 @@ select * from excel_data ;
 select count(id) from excel_data;
 select count(*) from excel_data;
 
-delete from excel_data where id>100000;
 
 
 
