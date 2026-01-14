@@ -1,5 +1,6 @@
 package com.rj.stu.stuManagement.excelinout;
 
+import com.rj.stu.stuManagement.utime.UtimeAnnotation;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -152,7 +153,7 @@ public class ExcelService {
         }
     }
 
-
+    @UtimeAnnotation(add = true, tname = "批量插数据", type = "insert", describe = "generateTestDataPl")
     public void generateTestDataPl(int totalCount) throws InterruptedException {
         final int batchSize = 5000;
         int threadCount = executor.getMaxPoolSize();

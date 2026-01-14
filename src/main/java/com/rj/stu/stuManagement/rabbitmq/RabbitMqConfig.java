@@ -19,6 +19,7 @@ public class RabbitMqConfig {
     public Queue msgJd2(){
         return QueueBuilder.durable("jiandanmsg2").build();
     }
+
     @Bean
     public Queue msgJd3(){
         return QueueBuilder.durable("jiandanmsg3").build();
@@ -50,5 +51,9 @@ public class RabbitMqConfig {
                 .withArgument("x-dead-letter-exchange", "dlx.exchange")     // 指定DLX
                 .withArgument("x-dead-letter-routing-key", "dlx.routing.key") // 指定DLX的路由键
                 .build();
+    }
+    @Bean
+    public Queue msgCompletableFuture(){
+        return QueueBuilder.durable("msgCompletableFuture").build();
     }
 }

@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 @Controller
@@ -39,8 +40,11 @@ public class RabbitMqController {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedTime = now.format(formatter);
         model.addAttribute("message", "success！"+formattedTime);
-
-        selfProxy.sendDelayedMessage("发送延迟消息60",10000);
+        com.github.javafaker.Faker faker = new com.github.javafaker.Faker(Locale.CHINA);
+        String msg=faker.address().fullAddress();
+        System.out.println("================="+msg+"=======================");
+        selfProxy.sendDelayedMessage(msg,10000);
+        rabbitTemplate.convertAndSend("msgCompletableFuture","msgCompletableFuture"+System.currentTimeMillis());
         return "success";
 
     }
