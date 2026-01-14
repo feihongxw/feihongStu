@@ -15,6 +15,7 @@ import org.springframework.util.StringUtils;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.sql.*;
 import java.util.ArrayList;
@@ -112,7 +113,8 @@ public class Utils {
                     if (value instanceof Number) {
                         pstmt.setInt(entry.getKey(),(Integer) value);
                     } else if (value instanceof String) {
-                        pstmt.setString(entry.getKey(),(String) value);
+                        String strValue = (String) value;
+                        pstmt.setBytes(entry.getKey(), strValue.getBytes(StandardCharsets.UTF_8));
                     }else if (value instanceof java.sql.Timestamp){
                         pstmt.setTimestamp(entry.getKey(), (java.sql.Timestamp)value);
                     }else{
