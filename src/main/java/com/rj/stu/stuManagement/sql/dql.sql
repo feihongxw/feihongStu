@@ -34,7 +34,7 @@ select count(*) from stu;
 select count(*) from stubak;
 
 
-select * from files order by file_id desc;
+-----select * from files order by file_id desc;
 select * from files where file_name='rttyx500h1.rar';
 select * from files where owner_id=55;
 

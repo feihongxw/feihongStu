@@ -16,6 +16,7 @@ public class StuManagementApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(StuManagementApplication.class, args);
+		System.out.println("StuManagementApplication---------------------------------");
 		log.info("StuManagementApplication---------------------------------log");
 
 	}
