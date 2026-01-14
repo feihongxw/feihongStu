@@ -40,8 +40,6 @@ public class StuController {
 
     @Autowired
     UserInterface userInterface;
-    @Autowired
-    CompanyInterface companyInterface;
 
     @GetMapping("/addFile")
     public ModelAndView addFile() {
