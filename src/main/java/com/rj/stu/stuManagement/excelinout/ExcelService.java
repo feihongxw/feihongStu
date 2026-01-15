@@ -59,6 +59,7 @@ public class ExcelService {
 
 
     // 导入Excel
+    @UtimeAnnotation(add = true, tname = "importExcelJb", type = "importExcelJb", describe = "importExcelJb")
     public void importExcelJb(MultipartFile file) throws IOException {
         // 使用局部批处理列表（非线程安全，但单线程操作更快）
         List<ExcelData> batchList = new ArrayList<>(BATCH_SIZE);
@@ -153,7 +154,7 @@ public class ExcelService {
         }
     }
 
-    @UtimeAnnotation(add = true, tname = "批量插数据", type = "insert", describe = "generateTestDataPl")
+    @UtimeAnnotation(add = true, tname = "generateTestDataPl", type = "generateTestDataPl", describe = "generateTestDataPl")
     public void generateTestDataPl(int totalCount) throws InterruptedException {
         final int batchSize = 5000;
         int threadCount = executor.getMaxPoolSize();

@@ -1,5 +1,6 @@
 package com.rj.stu.stuManagement.utils;
 
+import com.rj.stu.stuManagement.utime.UtimeAnnotation;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -48,7 +49,7 @@ public class Service4All {
         }
         return Arrays.copyOfRange(array, 1, array.length);
     }
-
+    @UtimeAnnotation(add = true, tname = "exportExcel4Thread", type = "exportExcel4Thread", describe = "exportExcel4Thread")
     public  void exportExcel4Thread(HttpServletResponse response,String tableName) throws Exception {
         // 使用SXSSFWorkbook来处理大数据量
         Workbook workbook = new SXSSFWorkbook(100);

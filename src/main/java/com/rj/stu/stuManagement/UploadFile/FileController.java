@@ -2,6 +2,7 @@ package com.rj.stu.stuManagement.UploadFile;
 
 import com.rj.stu.stuManagement.anontation.Log;
 import com.rj.stu.stuManagement.utils.Utils;
+import com.rj.stu.stuManagement.utime.UtimeAnnotation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -63,6 +64,7 @@ public class FileController {
 
     // 处理文件上传
     @PostMapping("/upload")
+    @UtimeAnnotation(add = true, tname = "", type = "uploadFile", describe = "uploadFile")
     public String uploadFile(RedirectAttributes redirectAttributes,@RequestParam("sno") String sno,@RequestParam("file") MultipartFile file, Model model) {
         try {
             if(sno.isEmpty()){
@@ -81,6 +83,7 @@ public class FileController {
 
     // 处理文件下载
     @GetMapping("/download/{id}")
+    @UtimeAnnotation(add = true, tname = "", type = "downloadFile", describe = "downloadFile")
     public ResponseEntity<Resource> downloadFile(@PathVariable Long id) throws IOException {
         try {
             // 1. 从数据库获取文件记录
@@ -118,6 +121,7 @@ public class FileController {
     }
 
     @PostMapping("/delete/{id}")
+    @UtimeAnnotation(add = true, tname = "", type = "deleteFile", describe = "deleteFile")
     public String  deleteFile(@RequestParam("sno") String sno,@PathVariable Long id,RedirectAttributes redirectAttributes) throws IOException {
         if(sno.isEmpty()){
             redirectAttributes.addFlashAttribute("error", "无主文件不可删除");

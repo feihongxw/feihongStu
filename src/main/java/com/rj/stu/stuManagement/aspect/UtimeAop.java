@@ -69,7 +69,7 @@ public class UtimeAop {
         Long et = System.currentTimeMillis();
         ConcurrentHashMap<Integer, Object> map = new ConcurrentHashMap<>();
         String sql = "INSERT INTO ustiem (utype, udescribe,umodifytime,usehs) VALUES (?,?,?,?)";
-        map.put(1, log.type());
+        map.put(1, "4"+log.type());
         map.put(2, describe);
         java.util.Date utilDate = new java.util.Date();
         java.sql.Timestamp timestamp = new java.sql.Timestamp(utilDate.getTime());
