@@ -13,14 +13,48 @@ public class UtimeEntity {
     @Column(nullable = false)
     private String utype;
 
+    public String getUtab() {
+        return utab;
+    }
+
+    public void setUtab(String utab) {
+        this.utab = utab;
+    }
+
+    @Column(nullable = false)
+    private String utab;
+
     @Column(nullable = false)
     private String udescribe;
+
+    @Column(nullable = false)
+    private String ucontent;
 
 
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(updatable = false)
     private Date umodifytime;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(updatable = false)
+    private Date uendtime;
+
+    public String getUcontent() {
+        return ucontent;
+    }
+
+    public void setUcontent(String ucontent) {
+        this.ucontent = ucontent;
+    }
+
+    public Date getUendtime() {
+        return uendtime;
+    }
+
+    public void setUendtime(Date uendtime) {
+        this.uendtime = uendtime;
+    }
 
     private Integer usehs;
 

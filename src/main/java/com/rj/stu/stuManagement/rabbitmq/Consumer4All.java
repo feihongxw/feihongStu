@@ -38,13 +38,13 @@ public class Consumer4All {
 
 
     @RabbitListener(queues = {"dlx.queue"})
-    @UtimeAnnotation(add = true, tname = "dlx.queue", type = "insert", describe = "consumer delay message")
+    @UtimeAnnotation(add = true, tname = "", type = "", describe = "consumer delay message")
     public void doMsg(Message message ) throws Exception{
         String body = new String(message.getBody(), StandardCharsets.UTF_8);
         System.out.println("已消费============================="+body);
     }
     @RabbitListener(queues = {"msgCompletableFuture"})
-    @UtimeAnnotation(add = true, tname = "msgCompletableFuture", type = "msgCompletableFuture", describe = "测试completableFuture")
+    @UtimeAnnotation(add = true, tname = "", type = "", describe = "测试completableFuture")
     public void doCompletableFuture() throws Exception{
         selfProxy.supplyAsync();
         selfProxy.allof();
@@ -60,7 +60,7 @@ public class Consumer4All {
      * @throws ExecutionException
      */
 
-    @UtimeAnnotation(add = true, tname = "thenApplyAllOf", type = "thenApplyAllOf", describe = "allof")
+    @UtimeAnnotation(add = true, tname = "thenApplyAllOf", type = "thenApplyAllOf", describe = "thenApplyAllOf")
     public void thenApplyAllOf() throws InterruptedException, ExecutionException {
         CompletableFuture<Boolean> userCF=CompletableFuture.supplyAsync(userService::insert);
         CompletableFuture<Boolean> orderCF=CompletableFuture.supplyAsync(orderService::insert);
@@ -77,7 +77,7 @@ public class Consumer4All {
      * @throws ExecutionException
      */
 
-    @UtimeAnnotation(add = true, tname = "completedFutureAllOf", type = "completedFutureAllOf", describe = "allof")
+    @UtimeAnnotation(add = true, tname = "completedFutureAllOf", type = "completedFutureAllOf", describe = "completedFutureAllOf")
     public void completedFutureAllOf() throws InterruptedException, ExecutionException {
         CompletableFuture<Boolean> userCF=CompletableFuture.completedFuture(userService.insert());
         userCF.get();

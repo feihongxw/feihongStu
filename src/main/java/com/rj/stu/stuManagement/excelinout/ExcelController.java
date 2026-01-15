@@ -26,7 +26,7 @@ public class ExcelController {
     private Service4All service4All;
 
     @GetMapping("/export")
-    @UtimeAnnotation(add = true, tname = "excel_data", type = "exportExcel", describe = "excel export")
+    @UtimeAnnotation(add = true, tname = Utils.TABLENAME_EXCEL_DATA, type = Utils.TYPESELECT, describe = "exportExcel,导出数据")
     public void exportExcel(@RequestParam(defaultValue = "excel_data") String tname,HttpServletResponse response,RedirectAttributes redirectAttributes) throws Exception {
         try {
             service4All.exportExcel4Thread(response,tname);
@@ -39,7 +39,7 @@ public class ExcelController {
     }
 
     @PostMapping("/import")
-    @UtimeAnnotation(add = true, tname = "excel_data", type = "importExcel", describe = "excel import")
+    @UtimeAnnotation(add = true, tname = Utils.TABLENAME_EXCEL_DATA, type = Utils.TYPEINSERT, describe = "importExcel,excel导入插入数据，data_id重复则更新")
     public String importExcel(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) throws Exception {
 
 
@@ -61,7 +61,7 @@ public class ExcelController {
     }
 
     @GetMapping("/generate")
-    @UtimeAnnotation(add = true, tname = "excel_data", type = "generateTestData", describe = "random input")
+    @UtimeAnnotation(add = true, tname = Utils.TABLENAME_EXCEL_DATA, type =  Utils.TYPEINSERT, describe = "generateTestData,批量插入")
     public String generateTestData(@RequestParam(defaultValue = "100") int count,RedirectAttributes redirectAttributes) {
 
         try {

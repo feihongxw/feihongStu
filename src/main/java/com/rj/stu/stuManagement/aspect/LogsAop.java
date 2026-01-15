@@ -71,8 +71,7 @@ public class LogsAop {
 
             //获取sql
             List<Sqls> list=sqlsInterface.selectByOperatorType(log.type(),operator);
-            logs.setSqls(list.get(0).getSqldesc());
-            System.out.println("----------------------------------------------------------------------------------"+list.get(0).getSqldesc());
+            logs.setSqls(list.size()>0?list.get(0).getSqldesc():"");
             Long et=System.currentTimeMillis();
             System.out.println("@Around：执行目标方法之后...");
             logs.setEndtime(new Date());

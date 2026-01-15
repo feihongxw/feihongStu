@@ -35,6 +35,7 @@ public class UtimeAop {
     public Object addLogs(ProceedingJoinPoint point) throws Throwable {
         Method method = ((MethodSignature) point.getSignature()).getMethod();
         UtimeAnnotation log = method.getAnnotation(UtimeAnnotation.class);
+        String tableName=log.tname();
         // 1. 获取方法名称
         String invokeMethod=point.getSignature().getName();
         // 2. 获取方法的全限定名（类名+方法名）
@@ -49,7 +50,9 @@ public class UtimeAop {
 
         // 5. 获取方法的参数值（运行时传递的真实数据）
         Object[] args = point.getArgs();
-
+        if(invokeMethod.equals("exportExcel")&&!args[0].equals(Utils.TABLENAME_EXCEL_DATA)){
+            tableName= args[0].toString();
+        }
         String describe=methods.toString();
         String value="";
         if(args.length>0){
@@ -58,23 +61,24 @@ public class UtimeAop {
                 value+=","+args[i];
             }
             describe=describe+value.substring(1,value.length());
-            describe = describe.substring(0, Math.min(describe.length(), 200));
-        }else{
-
+            //describe = describe.substring(0, Math.min(describe.length(), 200));
         }
-
+        ConcurrentHashMap<Integer, Object> map = new ConcurrentHashMap<>();
         long startTime = System.currentTimeMillis();
+        java.util.Date utilDate = new java.util.Date();
+        java.sql.Timestamp timestamp = new java.sql.Timestamp(utilDate.getTime());
+        map.put(5,timestamp);
         //方法执行完成
         Object obj=point.proceed();
         Long et = System.currentTimeMillis();
-        ConcurrentHashMap<Integer, Object> map = new ConcurrentHashMap<>();
-        String sql = "INSERT INTO ustiem (utype, udescribe,umodifytime,usehs) VALUES (?,?,?,?)";
-        map.put(1, "4"+log.type());
-        map.put(2, describe);
-        java.util.Date utilDate = new java.util.Date();
-        java.sql.Timestamp timestamp = new java.sql.Timestamp(utilDate.getTime());
-        map.put(3,timestamp);
-        map.put(4, (int) (et - startTime));
+        String sql = "INSERT INTO ustiem (utype,utab, udescribe,ucontent,umodifytime,uendtime,usehs) VALUES (?,?,?,?,?,?,?)";
+        map.put(1, log.type());
+        map.put(2, tableName);
+        map.put(3, "4"+log.describe());
+        map.put(4, describe);
+        java.util.Date utilDatee = new java.util.Date();
+        map.put(6,new java.sql.Timestamp(utilDatee.getTime()));
+        map.put(7, (int) (et - startTime));
         Utils.InsertUpdateDelete(sql, map);
         Utils.getColumn(log.tname());
 

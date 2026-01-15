@@ -48,7 +48,7 @@ public class RabbitMqController {
         return "success";
 
     }
-    @UtimeAnnotation(add = true, tname = "dlx.queue", type = "insert", describe = "producer delay message")
+    @UtimeAnnotation(add = true, tname = "dlx.queue", type = "send", describe = "producer delay message")
     public void sendDelayedMessage(String message, int delayInMillis) {
         // 设置消息属性（TTL）
         MessageProperties properties = new MessageProperties();

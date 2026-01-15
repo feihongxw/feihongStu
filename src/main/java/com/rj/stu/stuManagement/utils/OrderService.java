@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class OrderService{
 
-    @UtimeAnnotation(tname = "OrderService", type = "OrderService", describe = "")
+    @UtimeAnnotation(tname = "OrderService", type = "OrderService", describe = "OrderService")
     public Boolean insert(){
 
         System.out.println("OrderService insert begin");

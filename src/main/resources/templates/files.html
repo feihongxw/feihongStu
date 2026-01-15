@@ -121,7 +121,7 @@
                             ${#numbers.formatDecimal(file.fileSize/1024/1024, 1, 2) + ' MB'})">
                     </td>
                     <td th:text="${#dates.format(file.uploadTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
-                    <td th:text="${file.ownerId != null} ? 'Yes' : 'No'"></td>
+                    <td th:text="${file.ownerId != null} ? 'Yes:'+${file.ownerId} : 'No'"></td>
                     <td class="action-buttons">
                         <!-- 下载按钮 -->
                         <a th:href="@{/files/download/{id}(id=${file.fileId})}" class="btn btn-sm btn-success">

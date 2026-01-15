@@ -60,7 +60,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
             <optional>true</optional>
-            <scope>true</scope><!--必须添加这个配置-->
+            <scope>runtime</scope><!--必须添加这个配置-->
         </dependency>
         <!--定时任务框架-->
         <dependency>
