@@ -1,10 +1,7 @@
 package com.rj.stu.stuManagement.controller;
 
 import com.rj.stu.stuManagement.UploadFile.FileService;
-import com.rj.stu.stuManagement.anontation.Bak4All;
-import com.rj.stu.stuManagement.anontation.Bak4Student;
-import com.rj.stu.stuManagement.anontation.ClearCache;
-import com.rj.stu.stuManagement.anontation.Log;
+import com.rj.stu.stuManagement.anontation.*;
 import com.rj.stu.stuManagement.entity.*;
 import com.rj.stu.stuManagement.redis.RedisUtils;
 import com.rj.stu.stuManagement.service.*;
@@ -113,6 +110,7 @@ public class StuController {
     @Log(type = Utils.TYPEDEL, tname = Utils.TABLENAME_STU, describe = Utils.TYPEDEL + Utils.TABLENAME_STU, id = Utils.TABLENAME_STU_KEY)
     @Bak4Student(type = StudentBak.BAKTYPE_DEL)
     @Bak4All(tname = Utils.TABLENAME_STU, type = Utils.TYPEDEL, keyid = Utils.TABLENAME_STU_KEY, insertValus = BakAll.BAKALL4STU,dygx = BakAll.BAKALL4STU20)
+    @CaptureSql
     public ModelAndView del(HttpServletRequest request) {
         int sno = Integer.parseInt(request.getParameter("sno"));
         if(sno==1){

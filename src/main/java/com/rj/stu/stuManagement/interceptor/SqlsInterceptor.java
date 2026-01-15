@@ -27,7 +27,7 @@ import java.sql.Statement;
 
 @Intercepts(value = {
         @Signature(type = StatementHandler.class, method = "query", args = {Statement.class, ResultHandler.class}),
-        @Signature(type = StatementHandler.class, method = "update", args = Statement.class),
+        @Signature(type = StatementHandler.class, method = "update", args = Statement.class)
 
 })
 @Component

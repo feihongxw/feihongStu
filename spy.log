@@ -1,0 +1,81 @@
+1768479187655|1|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187766|0|statement|connection 1|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187771|0|statement|connection 2|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187775|0|statement|connection 3|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187779|0|statement|connection 4|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187783|0|statement|connection 5|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187788|0|statement|connection 6|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187792|0|statement|connection 7|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187795|0|statement|connection 8|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187799|0|statement|connection 9|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187804|0|statement|connection 10|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187809|0|statement|connection 11|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187814|0|statement|connection 12|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187824|0|statement|connection 13|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187829|0|statement|connection 14|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187834|0|statement|connection 15|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187839|0|statement|connection 16|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187843|0|statement|connection 17|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187848|0|statement|connection 18|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479187852|0|statement|connection 19|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479191325|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = ?|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = 'admin'
+1768479191364|7|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|update stu     set sname = ?,       sage = ?,       saddress = ?     where sno = ?|update stu     set sname = 'admin',       sage = 203,       saddress = '????21'     where sno = 1
+1768479205204|42|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select fileentity0_.file_id as file_id1_1_, fileentity0_.file_name as file_nam2_1_, fileentity0_.file_path as file_pat3_1_, fileentity0_.file_size as file_siz4_1_, fileentity0_.file_type as file_typ5_1_, fileentity0_.is_deleted as is_delet6_1_, fileentity0_.last_modified as last_mod7_1_, fileentity0_.md5hash as md8_1_, fileentity0_.owner_id as owner_id9_1_, fileentity0_.upload_time as upload_10_1_ from files fileentity0_ where fileentity0_.owner_id=1 or fileentity0_.owner_id is null order by case when fileentity0_.owner_id is null then 1 else 0 end asc, fileentity0_.file_id desc|select fileentity0_.file_id as file_id1_1_, fileentity0_.file_name as file_nam2_1_, fileentity0_.file_path as file_pat3_1_, fileentity0_.file_size as file_siz4_1_, fileentity0_.file_type as file_typ5_1_, fileentity0_.is_deleted as is_delet6_1_, fileentity0_.last_modified as last_mod7_1_, fileentity0_.md5hash as md8_1_, fileentity0_.owner_id as owner_id9_1_, fileentity0_.upload_time as upload_10_1_ from files fileentity0_ where fileentity0_.owner_id=1 or fileentity0_.owner_id is null order by case when fileentity0_.owner_id is null then 1 else 0 end asc, fileentity0_.file_id desc
+1768479205243|0|commit|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement||
+1768479275277|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = ?|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = 'admin'
+1768479275769|1|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select * from stu|select * from stu
+1768479325829|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = ?|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = 'admin'
+1768479366421|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select * from stu|select * from stu
+1768479471870|6|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = ?|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = 'admin'
+1768479476805|6|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select * from stu|select * from stu
+1768479538952|1|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539061|0|statement|connection 1|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539065|0|statement|connection 2|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539069|0|statement|connection 3|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539072|0|statement|connection 4|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539076|0|statement|connection 5|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539089|0|statement|connection 6|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539099|0|statement|connection 7|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539103|0|statement|connection 8|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539106|0|statement|connection 9|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539111|0|statement|connection 10|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539115|0|statement|connection 11|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539119|0|statement|connection 12|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539123|0|statement|connection 13|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539127|0|statement|connection 14|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539131|0|statement|connection 15|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539135|0|statement|connection 16|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539139|0|statement|connection 17|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539142|0|statement|connection 18|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479539153|4|statement|connection 19|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479541941|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = ?|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = 'admin'
+1768479541962|7|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|update stu     set sname = ?,       sage = ?,       saddress = ?     where sno = ?|update stu     set sname = 'admin',       sage = 204,       saddress = '????21'     where sno = 1
+1768479665113|1|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SELECT * FROM stu WHERE 1=1|SELECT * FROM stu WHERE 1=1
+1768479680079|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = ?|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = 'admin'
+1768479680188|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select * from stu|select * from stu
+1768479699059|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select                 sno, sname, sage, saddress, spwd,qx         from stu     where sno = ?|select                 sno, sname, sage, saddress, spwd,qx         from stu     where sno = 1
+1768479752791|41|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|update stu     set sname = ?,       sage = ?,       saddress = ?     where sno = ?|update stu     set sname = 'admin',       sage = 12,       saddress = 'dfd'     where sno = 1
+1768479752817|1|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SELECT * FROM stu WHERE 1=1|SELECT * FROM stu WHERE 1=1
+1768479888894|1|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889002|0|statement|connection 1|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889006|0|statement|connection 2|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889010|0|statement|connection 3|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889014|0|statement|connection 4|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889017|0|statement|connection 5|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889020|0|statement|connection 6|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889024|0|statement|connection 7|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889028|0|statement|connection 8|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889032|0|statement|connection 9|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889036|0|statement|connection 10|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889039|0|statement|connection 11|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889043|0|statement|connection 12|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889047|0|statement|connection 13|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889051|0|statement|connection 14|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889055|0|statement|connection 15|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889063|0|statement|connection 16|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889068|0|statement|connection 17|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889072|0|statement|connection 18|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479889079|4|statement|connection 19|url jdbc:p6spy:mysql://localhost:3306/stumanagement|SET NAMES utf8mb4|SET NAMES utf8mb4
+1768479891406|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = ?|select                sno, sname, sage, saddress, spwd,qx         from stu     where sname = 'admin'
+1768479891424|3|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|update stu     set sname = ?,       sage = ?,       saddress = ?     where sno = ?|update stu     set sname = 'admin',       sage = 13,       saddress = 'dfd'     where sno = 1
+1768479903623|0|statement|connection 0|url jdbc:p6spy:mysql://localhost:3306/stumanagement|select                 sno, sname, sage, saddress, spwd,qx         from stu     where sno = ?|select                 sno, sname, sage, saddress, spwd,qx         from stu     where sno = 1

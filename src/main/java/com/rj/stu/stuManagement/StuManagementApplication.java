@@ -6,12 +6,15 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @SpringBootApplication
 @MapperScan("com.rj.stu.stuManagement.mapper")
 @MapperScan("com.rj.stu.stuManagement.excelinout")
+@MapperScan("com.rj.stu.stuManagement.UploadFile")
 @Slf4j
 @EnableAspectJAutoProxy(exposeProxy = true)
+@EnableTransactionManagement
 public class StuManagementApplication {
 
 	public static void main(String[] args) {

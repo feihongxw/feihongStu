@@ -20,7 +20,7 @@ public class SqlsUtils {
     }
     public void  add(String sql,String operator){
         sql=Utils.getSql(sql);
-        if(!sql.contains("sqls")){
+        if(!sql.contains("sqls")){//sqls为表名，防止循环插入数据
             Sqls sqls=new Sqls();
             sqls.setSqldesc(sql);
             sqls.setSqltime(new Date());

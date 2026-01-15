@@ -1,6 +1,7 @@
 package com.rj.stu.stuManagement.UploadFile;
 
 
+import com.rj.stu.stuManagement.anontation.CaptureSql;
 import com.rj.stu.stuManagement.anontation.Log;
 import com.rj.stu.stuManagement.utils.Utils;
 import org.apache.commons.io.FilenameUtils;
@@ -22,16 +23,22 @@ import java.util.UUID;
 
 @Service
 public class FileService {
+    private final FileRepository4Mapper fileRepository4Mapper;
     @Value("${file.upload-dir}")
     private String uploadDir;
 
     private final FileRepository fileRepository;
 
-    public FileService(FileRepository fileRepository) {
+    public FileService(FileRepository4Mapper fileRepository4Mapper, FileRepository fileRepository) {
+        this.fileRepository4Mapper = fileRepository4Mapper;
         this.fileRepository = fileRepository;
     }
 
+
+
     // 上传文件
+
+    @CaptureSql
     public FileEntity uploadFile(MultipartFile file) throws IOException {
         // 创建上传目录（如果不存在）
         Path uploadPath = Paths.get(uploadDir);
@@ -94,6 +101,8 @@ public class FileService {
         fileEntity.setOwnerId(Integer.valueOf(ownerId));
         // 可以设置ownerId等
         fileEntity=fileRepository.save(fileEntity);
+        //mybatismapper
+        //fileRepository4Mapper.save1(fileEntity);
         System.out.println("======================================================"+fileEntity.getFileId());
         return fileEntity;
     }
