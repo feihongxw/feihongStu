@@ -63,5 +63,5 @@ public interface FileRepository extends JpaRepository<FileEntity, Long> , JpaSpe
     }
     @Modifying
     @Query("DELETE FROM FileEntity f WHERE f.ownerId = :ownerId")
-    void deleteByOwnerId(Integer ownerId);
+    void deleteByOwnerId(@Param("ownerId")Integer ownerId);
 }

@@ -58,7 +58,7 @@ public class SqlsInterceptor implements Interceptor {
                 HttpServletRequest hr=sa.getRequest();
                 HttpSession session = hr.getSession();
                 String operator=(String) session.getAttribute("name");
-                SqlsUtils.sqlsUtils.add(sql,operator);
+                //SqlsUtils.sqlsUtils.add(sql,operator);
 //            System.out.println("======================"+sql);
             }
 
