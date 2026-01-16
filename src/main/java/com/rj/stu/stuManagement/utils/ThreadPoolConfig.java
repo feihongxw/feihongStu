@@ -17,8 +17,8 @@ public class ThreadPoolConfig {
     @Bean(name = "taskExecutor") // 可使用 @Qualifier("taskExecutor") 注入
     public ThreadPoolTaskExecutor taskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(10);      // 核心线程数
-        executor.setMaxPoolSize(20);       // 最大线程数
+        executor.setCorePoolSize(9);      // 核心线程数
+        executor.setMaxPoolSize(36);       // 最大线程数
         executor.setQueueCapacity(500);    // 任务队列大小
         executor.setThreadNamePrefix("ExcelAsync-"); // 线程名前缀
         executor.initialize();             // 初始化

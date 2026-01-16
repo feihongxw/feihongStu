@@ -66,7 +66,8 @@ public class ExcelController {
 
         try {
             long startTime = System.currentTimeMillis();
-            excelService.generateTestDataPl(count);
+            //excelService.generateTestDataPl(count);
+            excelService.insertMillionData(count);
             long duration = System.currentTimeMillis() - startTime;
             System.out.println("=====================耗时："+duration+"ms");
             //redirectAttributes.addFlashAttribute("message", "生成 " + count + " 条测试数据成功！🎉");

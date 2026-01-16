@@ -1,10 +1,15 @@
 package com.rj.stu.stuManagement.excelinout;
 
+import com.github.javafaker.Faker;
+import com.rj.stu.stuManagement.utils.SnowflakeIdGenerator;
 import com.rj.stu.stuManagement.utime.UtimeAnnotation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -12,14 +17,17 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import javax.persistence.EntityManager;
+import javax.persistence.PersistenceException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Locale;
 import java.util.concurrent.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 @Service
+@Slf4j
 public class ExcelService {
 
     private static final int BATCH_SIZE = 1000;
@@ -55,7 +63,6 @@ public class ExcelService {
         return excelDataMapper.findAll();
     }
 
-    // 导出Excel
 
 
     // 导入Excel
@@ -152,12 +159,109 @@ public class ExcelService {
                 return "";
         }
     }
+    @Async // 使用自定义线程池
+    public void generateTestDataPlNew(int totalCount) throws InterruptedException {
+        final int batchSize = 5000;
+        int threadCount = executor.getMaxPoolSize();
+        CountDownLatch latch = new CountDownLatch(threadCount);
+
+        for (int i = 0; i < threadCount; i++) {
+            final int threadNum = i;
+            executor.execute(() -> {
+                // 每个线程独立事务（PROPAGATION_REQUIRES_NEW）
+                TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+                transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+                transactionTemplate.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+                transactionTemplate.setTimeout(60); // 单位：秒
+
+                try {
+                    Faker faker = new Faker(Locale.CHINA); // 指定区域数据
+                    List<ExcelData> batch = new ArrayList<>(batchSize);
+                    int recordsProcessed = 0;
+
+                    transactionTemplate.execute(status -> {
+                        try {
+                            // 计算当前线程处理的数据范围
+                            int startIdx = threadNum * (totalCount / threadCount);
+                            int endIdx = (threadNum == threadCount - 1) ? totalCount : startIdx + (totalCount / threadCount);
+
+                            for (int j = startIdx; j < endIdx; j++) {
+                                String dataId = generateUniqueDataId(faker); // 确保唯一性
+                                if (existsByDataId(dataId)) { // 检查唯一键是否已存在
+                                    continue;
+                                }
+
+                                ExcelData entity = new ExcelData();
+                                entity.setName(faker.name().fullName());
+                                entity.setDataId(dataId);
+                                entity.setAddress(faker.address().fullAddress());
+                                batch.add(entity);
+
+                                // 批次提交
+                                if (batch.size() % batchSize == 0) {
+                                    batchInsertWithRetry(batch);
+                                    batch.clear();
+                                }
+                            }
+
+                            // 提交剩余数据
+                            if (!batch.isEmpty()) {
+                                batchInsertWithRetry(batch);
+                            }
+                            return null;
+                        } catch (Exception e) {
+                            log.error("线程[{}]处理失败: {}", Thread.currentThread().getName(), e.getMessage());
+                            status.setRollbackOnly();
+                            throw new RuntimeException("批次插入失败", e);
+                        }
+                    });
+                } finally {
+                    latch.countDown();
+                }
+            });
+        }
+        latch.await();
+        log.info("所有线程处理完成，共生成数据量: {}", totalCount);
+    }
+
+    // ---- 辅助方法 ----
+    private String generateUniqueDataId(Faker faker) {
+        // 示例：组合时间戳+随机数增强唯一性
+        return System.currentTimeMillis() + "-" + faker.number().digits(5);
+    }
+
+    private boolean existsByDataId(String dataId) {
+        return entityManager.createQuery("SELECT COUNT(e) FROM ExcelData e WHERE e.dataId = :dataId", Long.class)
+                .setParameter("dataId", dataId)
+                .getSingleResult() > 0;
+    }
+
+    private void batchInsertWithRetry(List<ExcelData> batch) throws InterruptedException {
+
+        int maxRetries = 3;
+        int attempt = 0;
+        while (attempt < maxRetries) {
+            try {
+                entityManager.persist(batch); // JPA 2.2+ 支持 persistAll
+                entityManager.flush();
+                entityManager.clear();
+                break;
+            } catch (PersistenceException e) {
+                attempt++;
+                if (attempt == maxRetries) {
+                    throw e;
+                }
+                log.warn("批次插入冲突，重试第{}次...", attempt);
+                Thread.sleep(100 * attempt); // 指数退避
+            }
+        }
+    }
 
     public void generateTestDataPl(int totalCount) throws InterruptedException {
         final int batchSize = 5000;
         int threadCount = executor.getMaxPoolSize();
         CountDownLatch latch = new CountDownLatch(threadCount);
-
+        SnowflakeIdGenerator idGenerator = new SnowflakeIdGenerator(1, 1);
         for (int i = 0; i < threadCount; i++) {
             final int startIdx = i * (totalCount / threadCount);
             final int endIdx = (i == threadCount - 1) ? totalCount : startIdx + (totalCount / threadCount);
@@ -173,7 +277,7 @@ public class ExcelService {
                         for (int j = startIdx; j < endIdx; j++) {
                             ExcelData entity = new ExcelData();
                             entity.setName(faker.name().fullName());
-                            entity.setDataId(faker.idNumber().valid());
+                            entity.setDataId(idGenerator.nextId()+"");
                             entity.setAddress(faker.address().fullAddress());
                             batch.add(entity);
 
@@ -202,7 +306,74 @@ public class ExcelService {
         }
         latch.await(); // 等待所有线程完成
     }
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
+
+    /**
+     * 插入100万数据（优化版）
+     * @param totalCount 总数据量（如 1_000_000）
+     */
+    public void insertMillionData(int totalCount) throws InterruptedException {
+        final int batchSize = 5000; // 每批5000条
+
+        int threadCount = executor instanceof ExecutorService ?
+                executor.getMaxPoolSize() : 20;
+
+        CountDownLatch latch = new CountDownLatch(threadCount);
+        SnowflakeIdGenerator idGenerator = new SnowflakeIdGenerator(1, 1); // ID生成器
+        Faker faker = new Faker();
+
+        // 每个线程处理一部分数据
+        for (int i = 0; i < threadCount; i++) {
+            final int startIdx = i * (totalCount / threadCount);
+            final int endIdx = (i == threadCount - 1) ? totalCount : startIdx + (totalCount / threadCount);
+
+            executor.execute(() -> {
+                TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+                transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+                transactionTemplate.execute(status -> {
+                    try {
+                        List<Object[]> batchArgs = new ArrayList<>(batchSize);
+                        for (int j = startIdx; j < endIdx; j++) {
+                            batchArgs.add(new Object[]{
+                                    idGenerator.nextId(),
+                                    faker.name().fullName(),
+                                    faker.address().fullAddress()
+                            });
+
+                            // 每 batchSize 条提交一次
+                            if (batchArgs.size() % batchSize == 0) {
+                                jdbcTemplate.batchUpdate(
+                                        "INSERT INTO excel_data (data_id, name, address) VALUES (?, ?, ?)",
+                                        batchArgs
+                                );
+                                batchArgs.clear();
+                            }
+                        }
+
+                        // 提交剩余数据
+                        if (!batchArgs.isEmpty()) {
+                            jdbcTemplate.batchUpdate(
+                                    "INSERT INTO excel_data (data_id, name, address) VALUES (?, ?, ?)",
+                                    batchArgs
+                            );
+                        }
+                        return null;
+                    } catch (Exception e) {
+                        status.setRollbackOnly();
+                        throw new RuntimeException("插入失败", e);
+                    } finally {
+                        latch.countDown(); // 确保线程结束后通知
+                    }
+                });
+            });
+        }
+
+        latch.await(); // 等待所有线程完成
+        //executor.shutdown(); // 关闭线程池（如果是全局复用，无需关闭）
+    }
 
     private void fillDataRow(Row row, ExcelData data) {
         row.createCell(0).setCellValue(data.getId());
