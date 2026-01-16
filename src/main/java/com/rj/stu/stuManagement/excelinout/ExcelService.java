@@ -309,6 +309,7 @@ public class ExcelService {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    private final ExecutorService executosrs= Executors.newFixedThreadPool(16); // 16线程并发
 
     /**
      * 插入100万数据（优化版）
@@ -318,7 +319,7 @@ public class ExcelService {
         final int batchSize = 5000; // 每批5000条
 
         int threadCount = executor instanceof ExecutorService ?
-                executor.getMaxPoolSize() : 20;
+                ((ThreadPoolExecutor) executosrs).getMaximumPoolSize() : 20;
 
         CountDownLatch latch = new CountDownLatch(threadCount);
         SnowflakeIdGenerator idGenerator = new SnowflakeIdGenerator(1, 1); // ID生成器
@@ -372,7 +373,7 @@ public class ExcelService {
         }
 
         latch.await(); // 等待所有线程完成
-        //executor.shutdown(); // 关闭线程池（如果是全局复用，无需关闭）
+        executor.shutdown(); // 关闭线程池（如果是全局复用，无需关闭）
     }
 
     private void fillDataRow(Row row, ExcelData data) {

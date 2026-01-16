@@ -38,7 +38,7 @@ public class SqlsInterceptor4All implements Interceptor {
 
         // 记录 SQL（可选）
         logSQL(completeSql);
-        SqlsUtils.sqlsUtils.add(completeSql,"");
+       // SqlsUtils.sqlsUtils.add(completeSql,"");
 
         return invocation.proceed();
     }

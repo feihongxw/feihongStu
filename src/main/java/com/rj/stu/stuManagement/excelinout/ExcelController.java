@@ -23,13 +23,15 @@ public class ExcelController {
     @Autowired
     private ExcelService excelService;
     @Autowired
+    private ExcelImporter excelImporter;
+    @Autowired
     private Service4All service4All;
 
     @GetMapping("/export")
     @UtimeAnnotation(add = true, tname = Utils.TABLENAME_EXCEL_DATA, type = Utils.TYPESELECT, describe = "exportExcel,导出数据")
     public void exportExcel(@RequestParam(defaultValue = "excel_data") String tname,HttpServletResponse response,RedirectAttributes redirectAttributes) throws Exception {
         try {
-            service4All.exportExcel4Thread(response,tname);
+            service4All.exportExcel4ThreadAq(response,tname);
             redirectAttributes.addFlashAttribute("message", "数据导出成功！📥");
             redirectAttributes.addFlashAttribute("alertType", "success");
         } catch (Exception e) {
@@ -48,7 +50,8 @@ public class ExcelController {
             StopWatch stopWatch=new StopWatch();
             stopWatch.start();
             //已对数据做去重操作：根据data_id字段是否一致，一致更新其他数据，否则，重新插入一条
-            excelService.importExcelJb(file);
+           // excelService.importExcelJb(file);
+            excelImporter.importExcelJb(file);
             stopWatch.stop();
            // long duration = System.currentTimeMillis() - startTime;
             redirectAttributes.addFlashAttribute("message", "数据导入成功！耗时"+stopWatch.getTotalTimeMillis()+"ms✅");

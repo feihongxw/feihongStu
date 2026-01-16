@@ -5,6 +5,7 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -14,14 +15,20 @@ import org.springframework.stereotype.Service;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.URLEncoder;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.util.concurrent.atomic.AtomicReference;
+
 
 @Service
 public class Service4All {
@@ -48,6 +55,240 @@ public class Service4All {
             return array;
         }
         return Arrays.copyOfRange(array, 1, array.length);
+    }
+    public void exportExcel4ThreadAq(HttpServletResponse response, String tableName) throws Exception {
+        // 1. 使用SXSSFWorkbook并明确指定SXSSFSheet类型
+        SXSSFWorkbook workbook = new SXSSFWorkbook(1000); // 增大内存缓冲
+        SXSSFSheet sheet = workbook.createSheet(tableName); // 关键修改：直接使用SXSSFSheet
+
+        // 2. 异常收集器
+        final AtomicReference<Exception> asyncException = new AtomicReference<>();
+
+        try (Connection connection = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD)) {
+            // 3. 单线程初始化标题
+            List<String> columnNames = getColumnNames(connection, tableName);
+            String keyId=columnNames.get(0);
+            columnNames.remove(0); // 移除主键
+
+            synchronized (workbook) { // 使用workbook作为锁对象
+                Row headerRow = sheet.createRow(0);
+                for (int i = 0; i < columnNames.size(); i++) {
+                    headerRow.createCell(i).setCellValue(columnNames.get(i));
+                }
+            }
+
+            // 4. 分页配置
+            final long totalCount = getTotalCount(connection, tableName);
+            final int batchSize = 5000;
+            final int totalBatches = (int) Math.ceil((double) totalCount / batchSize);
+
+            // 5. 并发控制
+            final AtomicInteger rowCounter = new AtomicInteger(1);
+            final CountDownLatch latch = new CountDownLatch(totalBatches);
+            final ExecutorService executor = Executors.newFixedThreadPool(
+                    Math.min(8, Runtime.getRuntime().availableProcessors())
+            );
+
+            // 6. 批处理任务
+            for (int batch = 0; batch < totalBatches; batch++) {
+                final int currentBatch = batch;
+                executor.execute(() -> {
+                    try (Connection batchConn = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD)) {
+                        String sql = String.format(
+                                "SELECT * FROM %s ORDER BY %s LIMIT %d OFFSET %d",
+                                tableName, keyId, batchSize, currentBatch * batchSize
+                        );
+                        List<Object[]> batchData = queryData(batchConn, sql);
+
+                        // 7. 核心写入逻辑（使用SXSSFSheet特有方法）
+                        synchronized (workbook) {
+                            for (Object[] rowData : batchData) {
+                                int currentRowNum = rowCounter.getAndIncrement();
+                                Row row = sheet.createRow(currentRowNum);
+
+                                for (int colIdx = 1; colIdx < rowData.length; colIdx++) {
+                                    Cell cell = row.createCell(colIdx - 1);
+                                    setCellValue(cell, rowData[colIdx]);
+                                }
+
+                                // 关键修改：正确调用flushRows（每100行刷新）
+                                if (currentRowNum % 100 == 0) {
+                                    sheet.flushRows(100); // 现在可以编译通过
+                                }
+                            }
+                        }
+                    } catch (Exception e) {
+                        asyncException.compareAndSet(null, e);
+                    } finally {
+                        latch.countDown();
+                    }
+                });
+            }
+
+            // 8. 等待完成
+            latch.await();
+            executor.shutdown();
+
+            if (asyncException.get() != null) {
+                throw asyncException.get();
+            }
+
+            // 9. 最终输出
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setHeader("Content-Disposition",
+                    "attachment; filename=" + URLEncoder.encode(tableName + "_export.xlsx", "UTF-8"));
+
+            sheet.flushRows(Integer.MAX_VALUE); // 刷新剩余所有行
+            workbook.write(response.getOutputStream());
+
+        } finally {
+            // 10. 确保清理临时文件
+            if (workbook != null) {
+                workbook.close();
+                workbook.dispose();
+            }
+        }
+    }
+
+    // ------------ 关键工具方法 ------------
+    private List<Object[]> queryDataWithRetry(Connection conn, String sql, int maxRetries) throws SQLException, InterruptedException {
+        for (int i = 0; i < maxRetries; i++) {
+            try (PreparedStatement pstmt = conn.prepareStatement(sql);
+                 ResultSet rs = pstmt.executeQuery()) {
+                List<Object[]> result = new ArrayList<>(rs.getFetchSize());
+                ResultSetMetaData meta = rs.getMetaData();
+                while (rs.next()) {
+                    Object[] row = new Object[meta.getColumnCount()];
+                    for (int j = 1; j <= meta.getColumnCount(); j++) {
+                        row[j-1] = rs.getObject(j);
+                    }
+                    result.add(row);
+                }
+                return result;
+            } catch (SQLException e) {
+                if (i == maxRetries - 1) throw e;
+                Thread.sleep(1000 * (i + 1)); // 指数退避
+            }
+        }
+        return Collections.emptyList();
+    }
+
+    private void setCellValueWithFallback(Cell cell, Object value) {
+        try {
+            if (value == null) {
+                cell.setBlank();
+            } else if (value instanceof Number) {
+                cell.setCellValue(((Number) value).doubleValue());
+            } else if (value instanceof Boolean) {
+                cell.setCellValue((Boolean) value);
+            } else if (value instanceof Date) {
+                cell.setCellValue((Date) value);
+            } else {
+                cell.setCellValue(value.toString());
+            }
+        } catch (Exception e) {
+            cell.setCellValue("[ERROR] " + e.getMessage());
+        }
+    }
+
+    private void quietlyDispose(SXSSFWorkbook workbook) {
+        try {
+            if (workbook != null) {
+                workbook.close();
+                workbook.dispose();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * 通用的分批数据查询方法
+     * @param conn 数据库连接
+     * @param sql 查询语句（需包含LIMIT和OFFSET）
+     * @return 数据列表（每行Object[]）
+     */
+    private List<Object[]> queryDataw(Connection conn, String sql) throws SQLException {
+        List<Object[]> result = new ArrayList<>();
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            ResultSetMetaData metaData = rs.getMetaData();
+            int columnCount = metaData.getColumnCount();
+
+            while (rs.next()) {
+                Object[] row = new Object[columnCount];
+                for (int i = 1; i <= columnCount; i++) {
+                    // 根据列类型安全获取数据
+                    row[i-1] = getResultSetValue(rs, metaData, i);
+                }
+                result.add(row);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 安全获取ResultSet中的值（处理NULL和特殊类型）
+     */
+    private Object getResultSetValue(ResultSet rs, ResultSetMetaData metaData, int index) throws SQLException {
+        int type = metaData.getColumnType(index);
+
+        switch (type) {
+            case Types.VARCHAR:
+            case Types.CHAR:
+            case Types.LONGVARCHAR:
+                return rs.getString(index);
+
+            case Types.INTEGER:
+            case Types.SMALLINT:
+            case Types.TINYINT:
+                return rs.getObject(index, Integer.class);
+
+            case Types.BIGINT:
+                return rs.getObject(index, Long.class);
+
+            case Types.DECIMAL:
+            case Types.NUMERIC:
+                return rs.getBigDecimal(index);
+
+            case Types.DOUBLE:
+            case Types.FLOAT:
+                return rs.getObject(index, Double.class);
+
+            case Types.BOOLEAN:
+            case Types.BIT:
+                return rs.getBoolean(index);
+
+            case Types.DATE:
+                return rs.getDate(index);
+
+            case Types.TIMESTAMP:
+                return rs.getTimestamp(index);
+
+            default:
+                // 其他类型转为String
+                Object obj = rs.getObject(index);
+                return obj != null ? obj.toString() : null;
+        }
+    }
+    private long getTotalCount(Connection conn, String tableName) throws SQLException {
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM " + tableName)) {
+            return rs.next() ? rs.getLong(1) : 0;
+        }
+    }
+
+    private void setCellValue(Cell cell, Object value) {
+        if (value == null) {
+            cell.setCellValue("");
+        } else if (value instanceof Number) {
+            cell.setCellValue(((Number) value).doubleValue());
+        } else if (value instanceof Boolean) {
+            cell.setCellValue((Boolean) value);
+        } else {
+            cell.setCellValue(value.toString());
+        }
     }
     public  void exportExcel4Thread(HttpServletResponse response,String tableName) throws Exception {
         // 使用SXSSFWorkbook来处理大数据量
