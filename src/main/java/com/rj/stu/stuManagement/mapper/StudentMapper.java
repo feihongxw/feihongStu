@@ -13,15 +13,15 @@ import java.util.Map;
 @Mapper
 public interface StudentMapper {
 //   删除
-    int deleteByPrimaryKey(Integer sno);
+    int deleteByPrimaryKey(@Param("sno")Integer sno);
 
 //  新增
     int insert(Student record);
 //
     int insertSelective(Student record);
 //按照学号查询
-    Student selectByPrimaryKey(Integer sno);
-    Student selectBySname(String sname);
+    Student selectByPrimaryKey(@Param("sno")Integer sno);
+    Student selectBySname(@Param("sname")String sname);
 //更新
     int updateByPrimaryKeySelective(Student record);
 
@@ -45,7 +45,7 @@ public interface StudentMapper {
      * @return
      */
     @Select("call selectStuBySname(#{name})")
-    Student queryByProcrdureBySname(String name);
+    Student queryByProcrdureBySname(@Param("sname")String name);
     @Select("<script>" +
             "SELECT * FROM stu WHERE 1=1 " +
             "<if test='sname != null and sname != \"\"'> AND sname LIKE CONCAT('%', #{sname}, '%') </if>" +

@@ -30,7 +30,7 @@ import java.sql.Statement;
         @Signature(type = StatementHandler.class, method = "update", args = Statement.class)
 
 })
-@Component
+//@Component
 public class SqlsInterceptor implements Interceptor {
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
@@ -58,7 +58,7 @@ public class SqlsInterceptor implements Interceptor {
                 HttpServletRequest hr=sa.getRequest();
                 HttpSession session = hr.getSession();
                 String operator=(String) session.getAttribute("name");
-                //SqlsUtils.sqlsUtils.add(sql,operator);
+                SqlsUtils.sqlsUtils.add(sql,operator);
 //            System.out.println("======================"+sql);
             }
 

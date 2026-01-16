@@ -18,7 +18,7 @@ public class init4update {
     /**
      * 更新admin的age+1
      */
-    @PostConstruct
+    //@PostConstruct
     public void initupdate4stu(){
         Student stu=stuInterface.selectBySname("admin");
         stu.setSage(stu.getSage()+1);

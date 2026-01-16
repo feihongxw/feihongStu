@@ -19,7 +19,7 @@ public class SqlsUtils {
         sqlsUtils.sqlsInterface=this.sqlsInterface;
     }
     public void  add(String sql,String operator){
-        sql=Utils.getSql(sql);
+        //sql=Utils.getSql(sql);//SqlsInterceptor使用此方法
         if(!sql.contains("sqls")){//sqls为表名，防止循环插入数据
             Sqls sqls=new Sqls();
             sqls.setSqldesc(sql);
