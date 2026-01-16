@@ -2,9 +2,13 @@ package com.rj.stu.stuManagement.excelinout;
 
 import com.monitorjbl.xlsx.StreamingReader;
 import com.sun.xml.bind.v2.TODO;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -14,6 +18,8 @@ import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 @Component
+@Transactional
+@Slf4j
 public class ExcelImporter {
     private static final int BATCH_SIZE = 1000; // 批处理大小调整
     private static final int MAX_THREADS = Runtime.getRuntime().availableProcessors() * 2; // 线程池大小
@@ -26,10 +32,13 @@ public class ExcelImporter {
             60L, TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(100),
             new ThreadPoolExecutor.CallerRunsPolicy());
+    @Autowired
+    private ExcelDataMapper excelDataMapper;
 
     /**
      * 导入Excel数据 (优化版)
      */
+    @Transactional(rollbackFor = Exception.class, timeout = 1800)
     public void importExcelJb(MultipartFile file) throws IOException {
         // 内存监控器
         MemoryMonitor memoryMonitor = new MemoryMonitor(MEMORY_LIMIT_MB);
@@ -103,12 +112,11 @@ public class ExcelImporter {
             }
         });
     }
-
-    private int handleBatchWithRetry(List<ExcelData> batch) {
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public int handleBatchWithRetry(List<ExcelData> batch) {
         // 实现您的批处理操作逻辑（根据data_id去重）
-        //TODO
-        // 返回处理成功的记录数
-        return 0; // 示例返回值
+        return excelDataMapper.batchUpsertRetureCount(batch);
+
     }
 
     private String getCellValueSafely(Row row, int cellIndex) {
@@ -120,13 +128,23 @@ public class ExcelImporter {
     }
 
     private void waitAllFutures(List<Future<Integer>> futures) {
-        for (Future<Integer> future : futures) {
+        AtomicInteger errorCount = new AtomicInteger();
+
+        futures.forEach(future -> {
             try {
-                future.get();
-            } catch (InterruptedException | ExecutionException e) {
+                future.get(5, TimeUnit.MINUTES);
+            } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new RuntimeException("批处理任务执行失败", e);
+                errorCount.incrementAndGet();
+            } catch (Exception e) {
+                errorCount.incrementAndGet();
+                log.error("批处理失败: {}", e.getMessage());
+                // 部分失败继续执行
             }
+        });
+
+        if (errorCount.get() > 0) {
+            log.error(errorCount.get() + "个批次处理失败");
         }
     }
 

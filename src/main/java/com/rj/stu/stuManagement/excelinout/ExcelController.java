@@ -50,8 +50,8 @@ public class ExcelController {
             StopWatch stopWatch=new StopWatch();
             stopWatch.start();
             //已对数据做去重操作：根据data_id字段是否一致，一致更新其他数据，否则，重新插入一条
-           // excelService.importExcelJb(file);
-            excelImporter.importExcelJb(file);
+           //excelService.importExcelJb(file);//导入大文件excel oom
+            excelImporter.importExcelJb(file);//有事务问题 TODO
             stopWatch.stop();
            // long duration = System.currentTimeMillis() - startTime;
             redirectAttributes.addFlashAttribute("message", "数据导入成功！耗时"+stopWatch.getTotalTimeMillis()+"ms✅");
