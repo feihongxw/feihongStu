@@ -164,6 +164,12 @@
             <version>2.11</version>
         </dependency>
 
+<!--        <dependency>-->
+<!--            <groupId>net.ttddyy</groupId>-->
+<!--            <artifactId>datasource-proxy</artifactId>-->
+<!--            <version>1.9.0</version>-->
+<!--        </dependency>-->
+
     </dependencies>
 
     <build>
