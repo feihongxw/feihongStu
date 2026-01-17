@@ -13,6 +13,8 @@ import org.apache.ibatis.session.ResultHandler;
 import org.springframework.stereotype.Component;
 import java.sql.Statement;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.ibatis.plugin.*;
 import org.apache.ibatis.session.Configuration;
@@ -24,72 +26,113 @@ import org.apache.ibatis.session.Configuration;
 @Component
 public class SqlsInterceptor4All implements Interceptor {
 
+    // 匹配问号的正则，避免错误替换
+    private static final Pattern QUESTION_MARK_PATTERN = Pattern.compile("\\?");
+
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
         StatementHandler statementHandler = (StatementHandler) invocation.getTarget();
         BoundSql boundSql = statementHandler.getBoundSql();
 
-        // ✅ 关键修正：通过 MetaObject 获取 Configuration
-        MetaObject metaObject = SystemMetaObject.forObject(statementHandler);
-        Configuration configuration = (Configuration) metaObject.getValue("delegate.configuration");
+        try {
+            MetaObject metaObject = SystemMetaObject.forObject(statementHandler);
+            Configuration configuration = (Configuration) metaObject.getValue("delegate.configuration");
 
-        // 获取带参数的 SQL
-        String completeSql = getCompleteSql(boundSql, configuration);
+            String completeSql = getSafeCompleteSql(boundSql, configuration);
+            logSQL(completeSql);
 
-        // 记录 SQL（可选）
-        logSQL(completeSql);
-       // SqlsUtils.sqlsUtils.add(completeSql,"");
+        } catch (Exception e) {
+            // 确保即使记录SQL失败也不影响主流程
+            System.err.println("SQL日志记录失败: " + e.getMessage());
+        }
 
         return invocation.proceed();
     }
 
     /**
-     * 替换 SQL 中的 `?` 为实际参数
+     * 安全获取完整SQL（修复原No group 2错误）
      */
-    private String getCompleteSql(BoundSql boundSql, Configuration configuration) {
+    private String getSafeCompleteSql(BoundSql boundSql, Configuration configuration) {
         String sql = boundSql.getSql();
-        List<ParameterMapping> mappings = boundSql.getParameterMappings();
+        List<ParameterMapping> parameterMappings = boundSql.getParameterMappings();
         Object parameterObject = boundSql.getParameterObject();
 
-        if (mappings == null || mappings.isEmpty()) {
+        if (parameterMappings == null || parameterMappings.isEmpty()) {
             return sql;
         }
 
-        MetaObject paramMetaObject = configuration.newMetaObject(parameterObject);
+        // 改用StringBuilder避免多次创建字符串
+        StringBuilder sqlBuilder = new StringBuilder();
+        Matcher matcher = QUESTION_MARK_PATTERN.matcher(sql);
+        int paramIndex = 0;
 
-        for (ParameterMapping mapping : mappings) {
-            String property = mapping.getProperty();
-            Object value;
-
-            if (boundSql.hasAdditionalParameter(property)) {
-                value = boundSql.getAdditionalParameter(property);
-            } else {
-                value = paramMetaObject.getValue(property);
+        while (matcher.find()) {
+            if (paramIndex >= parameterMappings.size()) {
+                throw new IllegalStateException("参数个数与占位符不匹配");
             }
 
-            sql = sql.replaceFirst("\\?", formatParameter(value));
-        }
+            ParameterMapping mapping = parameterMappings.get(paramIndex++);
+            Object value = getParameterValue(mapping, boundSql, parameterObject, configuration);
 
-        return sql;
+            // 替换问号为实际参数值
+            matcher.appendReplacement(sqlBuilder, formatParameterValue(value));
+        }
+        matcher.appendTail(sqlBuilder);
+
+        return sqlBuilder.toString();
     }
 
     /**
-     * 格式化参数（字符串加引号，NULL 值处理）
+     * 安全获取参数值
      */
-    private String formatParameter(Object value) {
+    private Object getParameterValue(ParameterMapping mapping,
+                                     BoundSql boundSql,
+                                     Object parameterObject,
+                                     Configuration configuration) {
+        String property = mapping.getProperty();
+
+        // 先检查附加参数
+        if (boundSql.hasAdditionalParameter(property)) {
+            return boundSql.getAdditionalParameter(property);
+        }
+
+        // 常规参数处理
+        if (parameterObject == null) {
+            return null;
+        }
+
+        MetaObject metaObject = configuration.newMetaObject(parameterObject);
+        return metaObject.getValue(property);
+    }
+
+    /**
+     * 安全格式化参数值
+     */
+    private String formatParameterValue(Object value) {
         if (value == null) {
             return "NULL";
         }
-        if (value instanceof String || value instanceof Character) {
+
+        // 特殊字符转义
+        if (value instanceof String) {
+            return "'" + ((String) value).replace("'", "''") + "'";
+        }
+        if (value instanceof Character) {
             return "'" + value + "'";
         }
+
         return value.toString();
     }
 
     /**
-     * 记录 SQL（可按需写入日志/数据库）
+     * 日志记录（生产环境应替换为Logger）
      */
     private void logSQL(String sql) {
-        System.out.println("[SQL日志] " + sql);
+        System.out.println("[SQL Executed] " + sql);
+    }
+
+    @Override
+    public Object plugin(Object target) {
+        return Plugin.wrap(target, this);
     }
 }

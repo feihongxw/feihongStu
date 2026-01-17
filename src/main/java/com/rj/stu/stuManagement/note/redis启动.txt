@@ -1,0 +1,7 @@
+redis启动：
+D:\work\tools\redis\Redis-x64-3.2.100
+cmd
+redis-server.exe redis.windows.conf
+(cmd窗口别关)
+或者运行桌面startRedis.bat文件
+

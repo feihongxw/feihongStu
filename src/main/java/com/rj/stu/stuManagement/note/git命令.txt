@@ -1,0 +1,15 @@
+git
+cd /d/work/StuManagement/stuManagement
+git add .
+git commit -m "修改详细内容"
+
+查看提交历史
+git log
+回退到某次提交
+git reset --hard xxxxx
+查看分支
+gti branch
+
+切换分支
+git checkout xxx
+git switch xxx
