@@ -58,14 +58,15 @@ public class ExcelController {
             StopWatch stopWatch=new StopWatch();
             stopWatch.start();
             //已对数据做去重操作：根据data_id字段是否一致，一致更新其他数据，否则，重新插入一条
-           //excelService.importExcelJb(file);//导入大文件excel oom
+            //excelService.importExcelJb(file);//导入大文件excel oom
             //excelImporter.importExcelJb(file);//有事务问题 TODO
             EasyExcel.read(file.getInputStream())
                     .head(ExcelData.class)
                     .registerReadListener(new ExcelDataListener(excelImportService, 5000))
                     .sheet()
                     .doRead();
-            log.info("导入完成，实际插入：" + excelImportService.getActualCount() + "条");
+            // excelImportService.getActualCount() 方法查询的是全表数据，可以加个字段标识，某次插入都是一个值，查询的时候传入此方法
+            //log.info("导入完成，实际插入：" + excelImportService.getActualCount() + "条");
 
             stopWatch.stop();
            // long duration = System.currentTimeMillis() - startTime;
