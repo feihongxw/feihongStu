@@ -39,7 +39,6 @@ public class ExcelImportServiceImpl implements ExcelImportService {
             ps.setString(1, data.getName());
             ps.setString(2, data.getDataId());
             ps.setString(3, data.getAddress());
-            String fl=data.getInsetFlag();
             ps.setString(4, pc);
         });
         log.info("已插入{}条数据", batchSize);
