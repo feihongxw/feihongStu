@@ -1,9 +1,13 @@
 package com.rj.stu.stuManagement.excelinout;
 
+import com.alibaba.excel.EasyExcel;
 import com.rj.stu.stuManagement.anontation.Log;
+import com.rj.stu.stuManagement.easyExcel.ExcelDataListener;
+import com.rj.stu.stuManagement.easyExcel.ExcelImportService;
 import com.rj.stu.stuManagement.utils.Service4All;
 import com.rj.stu.stuManagement.utils.Utils;
 import com.rj.stu.stuManagement.utime.UtimeAnnotation;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.StopWatch;
@@ -18,6 +22,7 @@ import javax.servlet.http.HttpServletResponse;
 
 @Controller
 @RequestMapping("/excel")
+@Slf4j
 public class ExcelController {
 
     @Autowired
@@ -26,6 +31,9 @@ public class ExcelController {
     private ExcelImporter excelImporter;
     @Autowired
     private Service4All service4All;
+
+    @Autowired
+    private ExcelImportService excelImportService; // 改为小驼峰命名规范
 
     @GetMapping("/export")
     @UtimeAnnotation(add = true, tname = Utils.TABLENAME_EXCEL_DATA, type = Utils.TYPESELECT, describe = "exportExcel,导出数据")
@@ -51,7 +59,14 @@ public class ExcelController {
             stopWatch.start();
             //已对数据做去重操作：根据data_id字段是否一致，一致更新其他数据，否则，重新插入一条
            //excelService.importExcelJb(file);//导入大文件excel oom
-            excelImporter.importExcelJb(file);//有事务问题 TODO
+            //excelImporter.importExcelJb(file);//有事务问题 TODO
+            EasyExcel.read(file.getInputStream())
+                    .head(ExcelData.class)
+                    .registerReadListener(new ExcelDataListener(excelImportService, 5000))
+                    .sheet()
+                    .doRead();
+            log.info("导入完成，实际插入：" + excelImportService.getActualCount() + "条");
+
             stopWatch.stop();
            // long duration = System.currentTimeMillis() - startTime;
             redirectAttributes.addFlashAttribute("message", "数据导入成功！耗时"+stopWatch.getTotalTimeMillis()+"ms✅");

@@ -127,7 +127,7 @@ public class Utils {
                     try (ResultSet rs = pstmt.getGeneratedKeys()) {
                         if (rs.next()) {
                             long id = rs.getLong(1);
-                            System.out.println("插入成功，生成ID: " + id);
+                            System.out.println("插入ustiem表成功，生成ID: " + id);
                         }
                     }
                 }else if(sql.toLowerCase().contains("update")&&affectedRows > 0){

@@ -373,7 +373,7 @@ public class ExcelService {
         }
 
         latch.await(); // 等待所有线程完成
-        executor.shutdown(); // 关闭线程池（如果是全局复用，无需关闭）
+        //executor.shutdown(); // 关闭线程池（如果是全局复用，无需关闭）
     }
 
     private void fillDataRow(Row row, ExcelData data) {
