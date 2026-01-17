@@ -5,6 +5,7 @@ import com.rj.stu.stuManagement.anontation.Log;
 import com.rj.stu.stuManagement.easyExcel.ExcelDataListener;
 import com.rj.stu.stuManagement.easyExcel.ExcelImportService;
 import com.rj.stu.stuManagement.utils.Service4All;
+import com.rj.stu.stuManagement.utils.SnowflakeIdGenerator;
 import com.rj.stu.stuManagement.utils.Utils;
 import com.rj.stu.stuManagement.utime.UtimeAnnotation;
 import lombok.extern.slf4j.Slf4j;
@@ -60,13 +61,15 @@ public class ExcelController {
             //已对数据做去重操作：根据data_id字段是否一致，一致更新其他数据，否则，重新插入一条
             //excelService.importExcelJb(file);//导入大文件excel oom
             //excelImporter.importExcelJb(file);//有事务问题 TODO
+            SnowflakeIdGenerator idGenerator = new SnowflakeIdGenerator(1, 1); // ID生成器
+            String flId="excelBatchInsert"+idGenerator.nextId();
             EasyExcel.read(file.getInputStream())
                     .head(ExcelData.class)
-                    .registerReadListener(new ExcelDataListener(excelImportService, 5000))
+                    .registerReadListener(new ExcelDataListener(excelImportService, 5000,flId))
                     .sheet()
                     .doRead();
             // excelImportService.getActualCount() 方法查询的是全表数据，可以加个字段标识，某次插入都是一个值，查询的时候传入此方法
-            //log.info("导入完成，实际插入：" + excelImportService.getActualCount() + "条");
+            log.info("导入完成，实际插入：{}条", excelImportService.getActualCount(flId));
 
             stopWatch.stop();
            // long duration = System.currentTimeMillis() - startTime;
@@ -86,7 +89,9 @@ public class ExcelController {
         try {
             long startTime = System.currentTimeMillis();
             //excelService.generateTestDataPl(count);
-            excelService.insertMillionData(count);
+            SnowflakeIdGenerator idGenerator = new SnowflakeIdGenerator(1, 1); // ID生成器
+            String flId="randomInsert"+idGenerator.nextId();
+            excelService.insertMillionData(count,flId);
             long duration = System.currentTimeMillis() - startTime;
             System.out.println("=====================耗时："+duration+"ms");
             //redirectAttributes.addFlashAttribute("message", "生成 " + count + " 条测试数据成功！🎉");

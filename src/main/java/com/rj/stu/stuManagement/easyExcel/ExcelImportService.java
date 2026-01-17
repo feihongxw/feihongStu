@@ -21,8 +21,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public interface ExcelImportService {
-    Future<Integer> processBatchAsync(List<ExcelData> batch);
-    int getActualCount();
+    Future<Integer> processBatchAsync(List<ExcelData> batch,String pc);
+    int getActualCount(String pc);
     void repairMissingRecords();
 }
 

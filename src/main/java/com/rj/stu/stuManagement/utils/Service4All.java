@@ -69,6 +69,11 @@ public class Service4All {
             List<String> columnNames = getColumnNames(connection, tableName);
             String keyId=columnNames.get(0);
             columnNames.remove(0); // 移除主键
+            if(tableName.equals("excel_data")){
+                columnNames.remove(columnNames.size()-1);
+            }
+            String dczd=String.join(", ", columnNames);
+
 
             synchronized (workbook) { // 使用workbook作为锁对象
                 Row headerRow = sheet.createRow(0);
@@ -94,9 +99,10 @@ public class Service4All {
                 final int currentBatch = batch;
                 executor.execute(() -> {
                     try (Connection batchConn = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD)) {
+
                         String sql = String.format(
-                                "SELECT * FROM %s ORDER BY %s LIMIT %d OFFSET %d",
-                                tableName, keyId, batchSize, currentBatch * batchSize
+                                "SELECT %s FROM %s ORDER BY %s LIMIT %d OFFSET %d",
+                                dczd,tableName, keyId, batchSize, currentBatch * batchSize
                         );
                         List<Object[]> batchData = queryData(batchConn, sql);
 
@@ -106,9 +112,9 @@ public class Service4All {
                                 int currentRowNum = rowCounter.getAndIncrement();
                                 Row row = sheet.createRow(currentRowNum);
 
-                                for (int colIdx = 1; colIdx < rowData.length; colIdx++) {
+                                for (int colIdx = 1; colIdx < rowData.length+1; colIdx++) {
                                     Cell cell = row.createCell(colIdx - 1);
-                                    setCellValue(cell, rowData[colIdx]);
+                                    setCellValue(cell, rowData[colIdx-1]);
                                 }
 
                                 // 关键修改：正确调用flushRows（每100行刷新）

@@ -13,3 +13,6 @@ gti branch
 切换分支
 git checkout xxx
 git switch xxx
+
+查看某次提交的内容
+git show  xxxx (xxxx通过git log 查出)

@@ -279,6 +279,7 @@ public class ExcelService {
                             entity.setName(faker.name().fullName());
                             entity.setDataId(idGenerator.nextId()+"");
                             entity.setAddress(faker.address().fullAddress());
+                            entity.setInsetFlag(faker.address().fullAddress());
                             batch.add(entity);
 
                             // 每批次提交一次
@@ -315,7 +316,7 @@ public class ExcelService {
      * 插入100万数据（优化版）
      * @param totalCount 总数据量（如 1_000_000）
      */
-    public void insertMillionData(int totalCount) throws InterruptedException {
+    public void insertMillionData(int totalCount,String pc) throws InterruptedException {
         final int batchSize = 5000; // 每批5000条
 
         int threadCount = executor instanceof ExecutorService ?
@@ -341,13 +342,15 @@ public class ExcelService {
                             batchArgs.add(new Object[]{
                                     idGenerator.nextId(),
                                     faker.name().fullName(),
-                                    faker.address().fullAddress()
+                                    faker.address().fullAddress(),
+                                    pc
+
                             });
 
                             // 每 batchSize 条提交一次
                             if (batchArgs.size() % batchSize == 0) {
                                 jdbcTemplate.batchUpdate(
-                                        "INSERT INTO excel_data (data_id, name, address) VALUES (?, ?, ?)",
+                                        "INSERT INTO excel_data (data_id, name, address,insetFlag) VALUES (?, ?, ?, ?)",
                                         batchArgs
                                 );
                                 batchArgs.clear();
@@ -357,7 +360,7 @@ public class ExcelService {
                         // 提交剩余数据
                         if (!batchArgs.isEmpty()) {
                             jdbcTemplate.batchUpdate(
-                                    "INSERT INTO excel_data (data_id, name, address) VALUES (?, ?, ?)",
+                                    "INSERT INTO excel_data (data_id, name, address,insetFlag) VALUES (?, ?, ?, ?)",
                                     batchArgs
                             );
                         }

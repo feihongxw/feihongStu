@@ -15,11 +15,13 @@ import java.util.concurrent.*;
 public class ExcelDataListener extends AnalysisEventListener<ExcelData> {
     private final ExcelImportService service;
     private final int batchSize;
+    private final String pc;
     private final BlockingQueue<ExcelData> buffer;
     private final List<Future<Integer>> futures = Collections.synchronizedList(new ArrayList<>());
 
-    public ExcelDataListener(ExcelImportService service, int batchSize) {
+    public ExcelDataListener(ExcelImportService service, int batchSize,String pc) {
         this.service = service;
+        this.pc = pc;
         this.batchSize = batchSize;
         this.buffer = new ArrayBlockingQueue<>(batchSize * 2);
     }
@@ -38,7 +40,7 @@ public class ExcelDataListener extends AnalysisEventListener<ExcelData> {
         List<ExcelData> batch = new ArrayList<>(batchSize);
         buffer.drainTo(batch, batchSize);
         if (!batch.isEmpty()) {
-            futures.add(service.processBatchAsync(batch));
+            futures.add(service.processBatchAsync(batch,pc));
         }
     }
 

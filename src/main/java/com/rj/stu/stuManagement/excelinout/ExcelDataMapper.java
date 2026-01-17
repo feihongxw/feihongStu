@@ -9,8 +9,8 @@ import java.util.Map;
 //@Mapper
 public interface ExcelDataMapper {
     // 单条插入或更新
-    @Insert("INSERT INTO excel_data ( name, data_id, address) VALUES ( #{name}, #{dataId}, #{address}) " +
-            "ON DUPLICATE KEY UPDATE name = #{name}, address = #{address}")
+    @Insert("INSERT INTO excel_data ( name, data_id, address, insetFlag) VALUES ( #{name}, #{dataId}, #{address}, #{insetFlag}) " +
+            "ON DUPLICATE KEY UPDATE name = #{name}, address = #{address}, insetFlag=#{insetFlag}")
     void upsert(ExcelData excelData);
 
     // 批量插入或更新（使用 <script> 动态 SQL）
@@ -18,11 +18,11 @@ public interface ExcelDataMapper {
     // 来判断重复。如果你的表没有为 data_id 设置唯一约束，MySQL 会认为每次插入都是新数据，导致重复插入而非更新。
     @Insert({
             "<script>",
-            "INSERT INTO excel_data (name, data_id, address) VALUES ",
+            "INSERT INTO excel_data (name, data_id, address,insetFlag) VALUES ",
             "<foreach collection='list' item='user' separator=','>",
-            "( #{user.name}, #{user.dataId}, #{user.address})",
+            "( #{user.name}, #{user.dataId}, #{user.address},#{user.insetFlag})",
             "</foreach>",
-            "ON DUPLICATE KEY UPDATE name = VALUES(name),  address = VALUES(address)",
+            "ON DUPLICATE KEY UPDATE name = VALUES(name),  address = VALUES(address),  insetFlag = VALUES(insetFlag",
             "</script>"
     })
     void batchUpsert(List<ExcelData> list);
@@ -52,9 +52,9 @@ public interface ExcelDataMapper {
 
     @Insert({
             "<script>",
-            "INSERT INTO excel_data (name, data_id, address) VALUES ",
+            "INSERT INTO excel_data (name, data_id, address,insetFlag) VALUES ",
             "<foreach collection='list' item='item' separator=','>",
-            "(#{item.name}, #{item.dataId}, #{item.address})",
+            "(#{item.name}, #{item.dataId}, #{item.address}, #{item.insetFlag})",
             "</foreach>",
             "ON DUPLICATE KEY UPDATE",
             "name = VALUES(name), address = VALUES(address)",
@@ -71,8 +71,8 @@ public interface ExcelDataMapper {
     List<ExcelData> findAll();
 
     @Insert("<script>" +
-            "INSERT INTO excel_data(name, data_id, address) VALUES " +
-            "<foreach collection='list' item='item' separator=','>(#{item.name}, #{item.dataId}, #{item.address})</foreach>" +
+            "INSERT INTO excel_data(name, data_id, address, insetFlag) VALUES " +
+            "<foreach collection='list' item='item' separator=','>(#{item.name}, #{item.dataId}, #{item.address},#{item.insetFlag})</foreach>" +
             "</script>")
     @Options(useGeneratedKeys = false, fetchSize = 1000)
     void trueBatchInsert(List<ExcelData> list);

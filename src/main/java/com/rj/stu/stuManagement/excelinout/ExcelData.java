@@ -24,4 +24,8 @@ public class ExcelData {
     @Column(name = "address")
     @ExcelProperty(value = "address", converter = CustomStringConverter.class)
     private String address;
+
+    @Column(name = "insetFlag")
+    @ExcelProperty(value = "insetFlag", converter = CustomStringConverter.class)
+    private String insetFlag;
 }
