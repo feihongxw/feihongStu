@@ -388,7 +388,7 @@ public class Service4All {
     private static List<String> getColumnNames(Connection connection, String tableName) throws SQLException {
         List<String> columns = new ArrayList<>();
         DatabaseMetaData metaData = connection.getMetaData();
-        try (ResultSet rs = metaData.getColumns(null, null, tableName, null)) {
+        try (ResultSet rs = metaData.getColumns(connection.getCatalog(), connection.getSchema(), tableName, null)) {
             while (rs.next()) {
                 columns.add(rs.getString("COLUMN_NAME"));
             }
