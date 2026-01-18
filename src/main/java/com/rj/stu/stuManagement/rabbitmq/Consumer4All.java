@@ -1,18 +1,13 @@
 package com.rj.stu.stuManagement.rabbitmq;
 
-import com.rabbitmq.client.Channel;
-
-import com.rj.stu.stuManagement.UploadFile.FileService;
-import com.rj.stu.stuManagement.excelinout.ExcelService;
-import com.rj.stu.stuManagement.utils.CartService;
-import com.rj.stu.stuManagement.utils.OrderService;
-import com.rj.stu.stuManagement.utils.UserService;
+import com.rj.stu.stuManagement.utils.*;
 import com.rj.stu.stuManagement.utime.UtimeAnnotation;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.aop.framework.AopContext;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -20,11 +15,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 
 @Component
-public class Consumer4All {
+public class Consumer4All implements ApplicationContextAware {
     @Autowired
-    RabbitTemplate rabbitTemplate;
+    private RabbitTemplate rabbitTemplate;
 
-    @Autowired  // 通过 Spring 注入（确保 CartService 是 @Component）
+    @Autowired
     private CartService cartService;
 
     @Autowired
@@ -33,89 +28,88 @@ public class Consumer4All {
     @Autowired
     private UserService userService;
 
-    @Autowired
-    private Consumer4All selfProxy; // ⭐ Spring 会自动注入代理对象
+    private ApplicationContext applicationContext;
 
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
+    }
+
+    /**
+     * 获取当前Bean的代理对象（保证AOP生效）
+     */
+    private Consumer4All getSelfProxy() {
+        return applicationContext.getBean(Consumer4All.class);
+    }
+
+    // RabbitMQ 监听方法
+    // -------------------------------------------------------------------
 
     @RabbitListener(queues = {"dlx.queue"})
     @UtimeAnnotation(add = true, tname = "", type = "", describe = "consumer delay message")
-    public void doMsg(Message message ) throws Exception{
+    public void doMsg(Message message) throws Exception {
         String body = new String(message.getBody(), StandardCharsets.UTF_8);
-        System.out.println("已消费============================="+body);
+        System.out.println("已消费=============================" + body);
     }
+
     @RabbitListener(queues = {"msgCompletableFuture"})
     @UtimeAnnotation(add = true, tname = "", type = "", describe = "测试completableFuture")
-    public void doCompletableFuture() throws Exception{
-        selfProxy.supplyAsync();
-        selfProxy.allof();
-        selfProxy.anyOf();
-        selfProxy.completedFutureAllOf();
-        selfProxy.thenApplyAllOf();
-
+    public void doCompletableFuture() throws Exception {
+        getSelfProxy().supplyAsync();
+        getSelfProxy().allof();
+        getSelfProxy().anyOf();
+        getSelfProxy().completedFutureAllOf();
+        getSelfProxy().thenApplyAllOf();
     }
 
-    /**
-     * (orderService->cartService)h和  userSer并行vice
-     * @throws InterruptedException
-     * @throws ExecutionException
-     */
+    // CompletableFuture 操作方法（带注解）
+    // -------------------------------------------------------------------
 
     @UtimeAnnotation(add = true, tname = "thenApplyAllOf", type = "thenApplyAllOf", describe = "thenApplyAllOf")
     public void thenApplyAllOf() throws InterruptedException, ExecutionException {
-        CompletableFuture<Boolean> userCF=CompletableFuture.supplyAsync(userService::insert);
-        CompletableFuture<Boolean> orderCF=CompletableFuture.supplyAsync(orderService::insert);
-        CompletableFuture<Boolean> cartCF=orderCF.thenApply(order->cartService.insert());
-        CompletableFuture<Void> allof=CompletableFuture.allOf(userCF,cartCF);
+        CompletableFuture<Boolean> userCF = CompletableFuture.supplyAsync(userService::insert);
+        CompletableFuture<Boolean> orderCF = CompletableFuture.supplyAsync(orderService::insert);
+        CompletableFuture<Boolean> cartCF = orderCF.thenApply(order -> cartService.insert());
+        CompletableFuture<Void> allof = CompletableFuture.allOf(userCF, cartCF);
         allof.get();
-
     }
-
-
-    /**
-     * 1:userService  2:cartService、orderService
-     * @throws InterruptedException
-     * @throws ExecutionException
-     */
 
     @UtimeAnnotation(add = true, tname = "completedFutureAllOf", type = "completedFutureAllOf", describe = "completedFutureAllOf")
     public void completedFutureAllOf() throws InterruptedException, ExecutionException {
-        CompletableFuture<Boolean> userCF=CompletableFuture.completedFuture(userService.insert());
+        CompletableFuture<Boolean> userCF = CompletableFuture.completedFuture(userService.insert());
         userCF.get();
-        CompletableFuture<Boolean> cartCF=CompletableFuture.supplyAsync(cartService::insert);
-        CompletableFuture<Boolean> orderCF=CompletableFuture.supplyAsync(orderService::insert);
-        CompletableFuture<Object> aof=CompletableFuture.anyOf(cartCF,orderCF);
+        CompletableFuture<Boolean> cartCF = CompletableFuture.supplyAsync(cartService::insert);
+        CompletableFuture<Boolean> orderCF = CompletableFuture.supplyAsync(orderService::insert);
+        CompletableFuture<Object> aof = CompletableFuture.anyOf(cartCF, orderCF);
         aof.get();
     }
-    @UtimeAnnotation(add = true, tname = "anyOf", type = "anyOf", describe = "allof")
+
+    @UtimeAnnotation(add = true, tname = "anyOf", type = "anyOf", describe = "anyOf")
     public void anyOf() throws InterruptedException, ExecutionException {
-        CompletableFuture<Boolean> userCF=CompletableFuture.completedFuture(userService.insert());
+        CompletableFuture<Boolean> userCF = CompletableFuture.completedFuture(userService.insert());
         userCF.get();
-        CompletableFuture<Boolean> cartCF=CompletableFuture.supplyAsync(cartService::insert);
-        CompletableFuture<Boolean> orderCF=CompletableFuture.supplyAsync(orderService::insert);
-        CompletableFuture<Object> aof=CompletableFuture.anyOf(cartCF,orderCF);
+        CompletableFuture<Boolean> cartCF = CompletableFuture.supplyAsync(cartService::insert);
+        CompletableFuture<Boolean> orderCF = CompletableFuture.supplyAsync(orderService::insert);
+        CompletableFuture<Object> aof = CompletableFuture.anyOf(cartCF, orderCF);
         aof.get();
     }
+
     @UtimeAnnotation(add = true, tname = "allof", type = "allof", describe = "allof")
     public void allof() throws InterruptedException, ExecutionException {
-        CompletableFuture<Boolean> userCF=CompletableFuture.supplyAsync(userService::insert);
-        CompletableFuture<Boolean> cartCF=CompletableFuture.supplyAsync(cartService::insert);
-        CompletableFuture<Boolean> orderCF=CompletableFuture.supplyAsync(orderService::insert);
-        CompletableFuture<Void> allof=CompletableFuture.allOf(userCF,cartCF,orderCF);
+        CompletableFuture<Boolean> userCF = CompletableFuture.supplyAsync(userService::insert);
+        CompletableFuture<Boolean> cartCF = CompletableFuture.supplyAsync(cartService::insert);
+        CompletableFuture<Boolean> orderCF = CompletableFuture.supplyAsync(orderService::insert);
+        CompletableFuture<Void> allof = CompletableFuture.allOf(userCF, cartCF, orderCF);
         allof.get();
     }
 
     @UtimeAnnotation(add = true, tname = "supplyAsync", type = "supplyAsync", describe = "supplyAsync")
     public void supplyAsync() throws InterruptedException, ExecutionException {
-//        CompletableFuture<Boolean> userCF=CompletableFuture.supplyAsync(()->selfProxy.userService.insert());
-//        CompletableFuture<Boolean> cartCF=CompletableFuture.supplyAsync(()->selfProxy.cartService.insert());
-//        CompletableFuture<Boolean> orderCF=CompletableFuture.supplyAsync(()->selfProxy.orderService.insert());
-
-        CompletableFuture<Boolean> userCF=CompletableFuture.supplyAsync(userService::insert);
-        CompletableFuture<Boolean> cartCF=CompletableFuture.supplyAsync(cartService::insert);
-        CompletableFuture<Boolean> orderCF=CompletableFuture.supplyAsync(orderService::insert);
+        CompletableFuture<Boolean> userCF = CompletableFuture.supplyAsync(userService::insert);
+        CompletableFuture<Boolean> cartCF = CompletableFuture.supplyAsync(cartService::insert);
+        CompletableFuture<Boolean> orderCF = CompletableFuture.supplyAsync(orderService::insert);
         userCF.get();
         cartCF.get();
         orderCF.get();
     }
-
 }
