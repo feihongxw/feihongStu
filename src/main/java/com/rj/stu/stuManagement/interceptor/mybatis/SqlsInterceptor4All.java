@@ -1,5 +1,4 @@
-package com.rj.stu.stuManagement.interceptor;
-import com.rj.stu.stuManagement.utils.SqlsUtils;
+package com.rj.stu.stuManagement.interceptor.mybatis;
 import org.apache.ibatis.executor.statement.StatementHandler;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.ParameterMapping;
