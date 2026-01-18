@@ -1,0 +1,4 @@
+20260118
+全局异常处理类
+@RestControllerAdvice
+@ControllerAdvice
