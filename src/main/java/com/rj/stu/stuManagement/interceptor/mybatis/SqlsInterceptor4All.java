@@ -18,6 +18,9 @@ import java.util.regex.Pattern;
 import org.apache.ibatis.plugin.*;
 import org.apache.ibatis.session.Configuration;
 
+/**
+ * 仅能拦截mybatis相关sql
+ */
 @Intercepts({
         @Signature(type = StatementHandler.class, method = "query", args = {Statement.class, ResultHandler.class}),
         @Signature(type = StatementHandler.class, method = "update", args = {Statement.class})

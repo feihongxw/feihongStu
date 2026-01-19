@@ -229,7 +229,12 @@
             <artifactId>spring-boot-starter-cache</artifactId>
         </dependency>
 
-
+        <!-- datasource-proxy 拦截所有 JDBC SQL（带参数） -->
+        <dependency>
+            <groupId>com.github.gavlyukovskiy</groupId>
+            <artifactId>datasource-proxy-spring-boot-starter</artifactId>
+            <version>1.9.0</version>
+        </dependency>
 
     </dependencies>
 
