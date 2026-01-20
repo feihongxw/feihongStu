@@ -111,7 +111,7 @@ public class Utils {
                 for (Map.Entry<Integer, Object> entry : map.entrySet()) {
                     Object value = entry.getValue();
                     if (value instanceof Number) {//long int 下面类型转换
-                        pstmt.setInt(entry.getKey(),(Integer) value);
+                        pstmt.setObject(entry.getKey(), value);
                     } else if (value instanceof String) {
                         String strValue = (String) value;
                         pstmt.setBytes(entry.getKey(), strValue.getBytes(StandardCharsets.UTF_8));

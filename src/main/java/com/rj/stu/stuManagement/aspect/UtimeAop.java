@@ -89,8 +89,7 @@ public class UtimeAop {
         Utils.InsertUpdateDelete(sql, map);
         long endTimei = System.currentTimeMillis();
          String allSql=buildRawSQL(sql,map);
-        // insertSqlLog(startTimei,endTimei,(endTimei-startTimei),allSql,log.tname(),"admin");
-        System.out.println("---------------"+allSql);
+        insertSqlLog(startTimei,endTimei,(endTimei-startTimei),allSql,"ustiem","admin");
 
         return obj;
 
