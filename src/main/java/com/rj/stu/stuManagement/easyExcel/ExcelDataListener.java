@@ -30,7 +30,8 @@ public class ExcelDataListener extends AnalysisEventListener<ExcelData> {
     public void invoke(ExcelData data, AnalysisContext context) {
         try {
             buffer.put(data); // 阻塞式写入确保不丢失
-            if (buffer.size() >= batchSize) submitBatch();
+           // if (buffer.size() >= batchSize) submitBatch();
+            if (buffer.size() >= 1000) submitBatch();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

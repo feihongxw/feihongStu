@@ -1,6 +1,8 @@
 package com.rj.stu.stuManagement.utils;
 
+import com.rj.stu.stuManagement.interceptor.SqlLoggingListener;
 import com.rj.stu.stuManagement.utime.UtimeAnnotation;
+import net.ttddyy.dsproxy.support.ProxyDataSourceBuilder;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -9,10 +11,13 @@ import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.jdbc.DataSourceBuilder;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URLEncoder;
@@ -29,6 +34,8 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static dk.brics.automaton.StringUnionOperations.build;
+
 
 @Service
 public class Service4All {
@@ -37,13 +44,15 @@ public class Service4All {
     private  ThreadPoolTaskExecutor executors; // 注入成功！
     //executor 上面是非static注入，下面是使用set注入
     private static ThreadPoolTaskExecutor executor;
+
+
     @Autowired  // 注入到非静态字段或方法
     private void setExecutor(ThreadPoolTaskExecutor executor) {
         Service4All.executor = executor;  // 手动赋值给静态成员
     }
 
-
-
+    @Autowired
+    private  JdbcTemplate jdbcTemplate;
     // JDBC 连接信息（可优化为从配置文件读取）
     private static final String JDBC_URL = "jdbc:mysql://localhost:3306/stumanagement";
     private static final String JDBC_USER = "root";
@@ -64,9 +73,9 @@ public class Service4All {
         // 2. 异常收集器
         final AtomicReference<Exception> asyncException = new AtomicReference<>();
 
-        try (Connection connection = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD)) {
+        try  {
             // 3. 单线程初始化标题
-            List<String> columnNames = getColumnNames(connection, tableName);
+            List<String> columnNames = getColumnNames(jdbcTemplate, tableName);
             String keyId=columnNames.get(0);
             columnNames.remove(0); // 移除主键
             if(tableName.equals("excel_data")){
@@ -83,7 +92,7 @@ public class Service4All {
             }
 
             // 4. 分页配置
-            final long totalCount = getTotalCount(connection, tableName);
+            final long totalCount = getTotalCount(jdbcTemplate, tableName);
             final int batchSize = 5000;
             final int totalBatches = (int) Math.ceil((double) totalCount / batchSize);
 
@@ -98,13 +107,13 @@ public class Service4All {
             for (int batch = 0; batch < totalBatches; batch++) {
                 final int currentBatch = batch;
                 executor.execute(() -> {
-                    try (Connection batchConn = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD)) {
 
+                    try (Connection batchConn = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD)) {
                         String sql = String.format(
                                 "SELECT %s FROM %s ORDER BY %s LIMIT %d OFFSET %d",
                                 dczd,tableName, keyId, batchSize, currentBatch * batchSize
                         );
-                        List<Object[]> batchData = queryData(batchConn, sql);
+                        List<Object[]> batchData = queryData(jdbcTemplate, sql);
 
                         // 7. 核心写入逻辑（使用SXSSFSheet特有方法）
                         synchronized (workbook) {
@@ -133,7 +142,7 @@ public class Service4All {
 
             // 8. 等待完成
             latch.await();
-            executor.shutdown();
+           // executor.shutdown();
 
             if (asyncException.get() != null) {
                 throw asyncException.get();
@@ -278,12 +287,21 @@ public class Service4All {
                 return obj != null ? obj.toString() : null;
         }
     }
-    private long getTotalCount(Connection conn, String tableName) throws SQLException {
-        try (Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM " + tableName)) {
-            return rs.next() ? rs.getLong(1) : 0;
+    public long getTotalCount(JdbcTemplate jdbcTemplate, String tableName) {
+        // 校验表名是否合法（防止 SQL 注入）
+        if (!tableName.matches("[a-zA-Z0-9_]+")) {
+            throw new IllegalArgumentException("非法的表名: " + tableName);
         }
+
+        String sql = "SELECT COUNT(*) FROM " + tableName;
+        return jdbcTemplate.queryForObject(sql, Long.class);
     }
+//    private long getTotalCount(Connection conn, String tableName) throws SQLException {
+//        try (Statement stmt = conn.createStatement();
+//             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM " + tableName)) {
+//            return rs.next() ? rs.getLong(1) : 0;
+//        }
+//    }
 
     private void setCellValue(Cell cell, Object value) {
         if (value == null) {
@@ -300,14 +318,14 @@ public class Service4All {
         // 使用SXSSFWorkbook来处理大数据量
         Workbook workbook = new SXSSFWorkbook(100);
         Sheet sheet = workbook.createSheet("Data");
-        Connection connection = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD);
+        //Connection connection = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD);
         // 1. 获取表的字段名（列名）
-        List<String> columnNames = getColumnNames(connection, tableName);
+        List<String> columnNames = getColumnNames(jdbcTemplate, tableName);
         columnNames.remove(0);//去掉主键，否则导入会失败
         String[] headers = columnNames.toArray(new String[0]);
         // 2. 查询所有数据
         String sql = "SELECT * FROM " + tableName;
-        List<Object[]> dataList = queryData(connection, sql);
+        List<Object[]> dataList = queryData(jdbcTemplate, sql);
 
         // 创建标题行
         Row headerRow = sheet.createRow(0);
@@ -385,37 +403,65 @@ public class Service4All {
     /**
      * 获取表的字段名列表
      */
-    private static List<String> getColumnNames(Connection connection, String tableName) throws SQLException {
-        List<String> columns = new ArrayList<>();
-        DatabaseMetaData metaData = connection.getMetaData();
-        try (ResultSet rs = metaData.getColumns(connection.getCatalog(), connection.getSchema(), tableName, null)) {
-            while (rs.next()) {
-                columns.add(rs.getString("COLUMN_NAME"));
+    public List<String> getColumnNames(JdbcTemplate jdbcTemplate, String tableName) {
+        return jdbcTemplate.execute((Connection connection) -> {
+            List<String> columnNames = new ArrayList<>();
+
+            try (ResultSet rs = connection.getMetaData().getColumns(
+                    null,          // catalog（数据库名称，默认 null）
+                    null,          // schema（模式名称，默认 null）
+                    tableName,     // 表名
+                    null           // 列名（null 表示所有列）
+            )) {
+                while (rs.next()) {
+                    columnNames.add(rs.getString("COLUMN_NAME"));
+                }
             }
-        }
-        return columns;
+
+            return columnNames;
+        });
     }
+//    private static List<String> getColumnNames(Connection connection, String tableName) throws SQLException {
+//        List<String> columns = new ArrayList<>();
+//        DatabaseMetaData metaData = connection.getMetaData();
+//        try (ResultSet rs = metaData.getColumns(connection.getCatalog(), connection.getSchema(), tableName, null)) {
+//            while (rs.next()) {
+//                columns.add(rs.getString("COLUMN_NAME"));
+//            }
+//        }
+//        return columns;
+//    }
 
     /**
      * 查询数据并返回 List<Object[]>
      */
-    private static List<Object[]> queryData(Connection connection, String sql) throws SQLException {
-        List<Object[]> dataList = new ArrayList<>();
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
+    public List<Object[]> queryData(JdbcTemplate jdbcTemplate, String sql) {
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
             ResultSetMetaData metaData = rs.getMetaData();
-            int columnCount = metaData.getColumnCount();
-
-            while (rs.next()) {
-                Object[] row = new Object[columnCount];
-                for (int i = 1; i <= columnCount; i++) {
-                    row[i - 1] = rs.getObject(i);
-                }
-                dataList.add(row);
+            Object[] row = new Object[metaData.getColumnCount()];
+            for (int i = 0; i < row.length; i++) {
+                row[i] = rs.getObject(i + 1); // JDBC 列索引从 1 开始
             }
-        }
-        return dataList;
+            return row;
+        });
     }
+//    private static List<Object[]> queryData(Connection connection, String sql) throws SQLException {
+//        List<Object[]> dataList = new ArrayList<>();
+//        try (Statement stmt = connection.createStatement();
+//             ResultSet rs = stmt.executeQuery(sql)) {
+//            ResultSetMetaData metaData = rs.getMetaData();
+//            int columnCount = metaData.getColumnCount();
+//
+//            while (rs.next()) {
+//                Object[] row = new Object[columnCount];
+//                for (int i = 1; i <= columnCount; i++) {
+//                    row[i - 1] = rs.getObject(i);
+//                }
+//                dataList.add(row);
+//            }
+//        }
+//        return dataList;
+//    }
 
     /**
      * 写入 Excel

@@ -21,8 +21,14 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 @Aspect
 @Component
@@ -79,10 +85,103 @@ public class UtimeAop {
         java.util.Date utilDatee = new java.util.Date();
         map.put(6,new java.sql.Timestamp(utilDatee.getTime()));
         map.put(7, (int) (et - startTime));
+        long startTimei = System.currentTimeMillis();
         Utils.InsertUpdateDelete(sql, map);
-        Utils.getColumn(log.tname());
+        long endTimei = System.currentTimeMillis();
+         String allSql=buildRawSQL(sql,map);
+        // insertSqlLog(startTimei,endTimei,(endTimei-startTimei),allSql,log.tname(),"admin");
+        System.out.println("---------------"+allSql);
 
         return obj;
 
     }
+
+    private void insertSqlLog(long startMillis, long endMillis, long elapsed, String completeSql, String tableName, String operator) throws SQLException {
+        String sql = "INSERT INTO t_sql_log (start_time, end_time, elapsed_ms, sql_text, table_name, operator) VALUES (?, ?, ?, ?, ?, ?)";
+        ConcurrentHashMap<Integer, Object> map = new ConcurrentHashMap<>();
+        map.put(1,new Timestamp(startMillis));
+        map.put(2,new Timestamp(endMillis));
+        map.put(3,elapsed);
+        map.put(4,completeSql);
+        map.put(5,tableName);
+        map.put(6,operator);
+        Utils.InsertUpdateDelete(sql, map);
+    }
+    private String buildRawSQL(String sql, ConcurrentHashMap<Integer, Object> map) {
+        List<Object> paramValues = new ArrayList<>();
+        for (Map.Entry<Integer, Object> entry : map.entrySet()) {
+            Object value = entry.getValue();
+            paramValues.add(value);
+
+        }
+
+
+
+        // 逐个替换 ?（简单实现：假设 SQL 中 ? 不出现在字符串字面量里）
+        StringBuilder result = new StringBuilder();
+        int paramIndex = 0;
+        char[] chars = sql.toCharArray();
+        for (char c : chars) {
+            if (c == '?' && paramIndex < paramValues.size()) {
+                result.append(formatParameterValue(paramValues.get(paramIndex)));
+                paramIndex++;
+            } else {
+                result.append(c);
+            }
+        }
+        return result.toString();
+    }
+    private String formatParameterValue(Object value) {
+        if (value == null) {
+            return "NULL";
+        }
+
+        if (value instanceof String) {
+            String str = ((String) value).replace("'", "''");
+            return "'" + str + "'";
+        }
+
+        if (value instanceof Number) {
+            return value.toString();
+        }
+
+        if (value instanceof Timestamp) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            return "'" + sdf.format((Timestamp) value) + "'";
+        }
+
+        if (value instanceof java.sql.Date) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            return "'" + sdf.format((java.sql.Date) value) + "'";
+        }
+
+        if (value instanceof Time) {
+            SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss");
+            return "'" + sdf.format((Time) value) + "'";
+        }
+
+        if (value instanceof java.util.Date) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            return "'" + sdf.format((java.util.Date) value) + "'";
+        }
+
+        if (value instanceof Boolean) {
+            return ((Boolean) value) ? "1" : "0";
+        }
+
+        if (value instanceof byte[]) {
+            return "0x" + bytesToHex((byte[]) value);
+        }
+
+        String str = value.toString().replace("'", "''");
+        return "'" + str + "'";
+    }
+    private String bytesToHex(byte[] bytes) {
+        StringBuilder hex = new StringBuilder();
+        for (byte b : bytes) {
+            hex.append(String.format("%02x", b));
+        }
+        return hex.toString();
+    }
+
 }

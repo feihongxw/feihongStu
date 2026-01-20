@@ -110,9 +110,8 @@ public class Utils {
             try (PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 for (Map.Entry<Integer, Object> entry : map.entrySet()) {
                     Object value = entry.getValue();
-                    if (value instanceof Number) {
-                        //pstmt.setInt(entry.getKey(),(Integer) value);
-                        pstmt.setObject(entry.getKey(), value);
+                    if (value instanceof Number) {//long int 下面类型转换
+                        pstmt.setInt(entry.getKey(),(Integer) value);
                     } else if (value instanceof String) {
                         String strValue = (String) value;
                         pstmt.setBytes(entry.getKey(), strValue.getBytes(StandardCharsets.UTF_8));
