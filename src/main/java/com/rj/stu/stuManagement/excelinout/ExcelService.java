@@ -317,7 +317,7 @@ public class ExcelService {
      * @param totalCount 总数据量（如 1_000_000）
      */
     public void insertMillionData(int totalCount,String pc) throws InterruptedException {
-        final int batchSize = 5000; // 每批5000条
+        final int batchSize = 1000; // 每批5000条  改成1000是因为要把每次批量insert的数据的sql插入表，若不记录此行为，改成5000,性能更好
 
         int threadCount = executor instanceof ExecutorService ?
                 ((ThreadPoolExecutor) executosrs).getMaximumPoolSize() : 20;

@@ -96,7 +96,7 @@ public class UtimeAop {
     }
 
     private void insertSqlLog(long startMillis, long endMillis, long elapsed, String completeSql, String tableName, String operator) throws SQLException {
-        String sql = "INSERT INTO t_sql_log (start_time, end_time, elapsed_ms, sql_text, table_name, operator) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO t_sql_log (start_time, end_time, elapsed_ms, sql_text, table_name, operator,stype) VALUES (?, ?, ?, ?, ?, ?, ?)";
         ConcurrentHashMap<Integer, Object> map = new ConcurrentHashMap<>();
         map.put(1,new Timestamp(startMillis));
         map.put(2,new Timestamp(endMillis));
@@ -104,6 +104,17 @@ public class UtimeAop {
         map.put(4,completeSql);
         map.put(5,tableName);
         map.put(6,operator);
+        String stype="";
+        if(completeSql.toLowerCase().contains(Utils.TYPESELECT)){
+            stype=Utils.TYPESELECT;
+        }else if(completeSql.toLowerCase().contains(Utils.TYPEDEL)){
+            stype=Utils.TYPEDEL;
+        }else if(completeSql.toLowerCase().contains(Utils.TYPEINSERT)){
+            stype=Utils.TYPEINSERT;
+        }else if(completeSql.toLowerCase().contains(Utils.TYPEUPDATE)){
+            stype=Utils.TYPEUPDATE;
+        }
+        map.put(7,stype);
         Utils.InsertUpdateDelete(sql, map);
     }
     private String buildRawSQL(String sql, ConcurrentHashMap<Integer, Object> map) {

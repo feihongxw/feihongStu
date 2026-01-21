@@ -313,3 +313,15 @@ slow_query_log = 1
 slow_query_log_file = /var/lib/mysql/slow.log
 long_query_time = 1
 log_queries_not_using_indexes = 1
+
+
+- 添加一个名为 email 的 VARCHAR 字段到 username 字段后面
+ALTER TABLE users ADD COLUMN email VARCHAR(100) NOT NULL AFTER username;
+
+-- 添加一个名为 age 的 INT 字段到表的第一列
+ALTER TABLE users ADD COLUMN age INT FIRST;
+
+-- 添加多个字段到指定位置
+ALTER TABLE users
+ADD COLUMN phone VARCHAR(20) AFTER email,
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP AFTER phone;

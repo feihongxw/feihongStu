@@ -37,6 +37,7 @@ public class Utils {
     public static final String TYPEDEL="delete";
     public static final String TYPEUPDATE="update";
     public static final String TYPEINSERT="insert";
+    public static final String TYPEBATCHINSERT="batchinsert";
     public static final String TYPESELECT="select";
 
 
