@@ -57,6 +57,7 @@ public class StuController {
         ModelAndView modelAndView = new ModelAndView();
         Student student=stuInterface.selectBySname(sname);
         if(student==null){
+
             model.addAttribute("stumodel", model);
             model.addAttribute("student", new Student());
             modelAndView.addObject("msg", "用户名或者密码错误");

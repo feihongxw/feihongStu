@@ -102,7 +102,6 @@ public class Service4All {
             final ExecutorService executor = Executors.newFixedThreadPool(
                     Math.min(8, Runtime.getRuntime().availableProcessors())
             );
-
             // 6. 批处理任务
             for (int batch = 0; batch < totalBatches; batch++) {
                 final int currentBatch = batch;
