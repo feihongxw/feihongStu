@@ -2,7 +2,7 @@ cmd
 mysql -u root -p
 feihongxw
 
-
+C:\ProgramData\MySQL\MySQL Server 5.5\data
 <SQL>
 SELECT
     table_schema AS 'Database',

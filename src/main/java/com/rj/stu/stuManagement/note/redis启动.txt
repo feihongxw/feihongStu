@@ -5,3 +5,51 @@ redis-server.exe redis.windows.conf
 (cmd窗口别关)
 或者运行桌面startRedis.bat文件
 
+--String
+set wang 1
+mset wang 1 zi 2 yang 3
+setnx  wang 1   #wang不存在设置成1
+incr num
+decr num
+incrby num 8
+decrby num 5
+--Zset
+zadd  z 10 wang 20 zi 30 yang
+zrange z 0 -1
+zrangebyscore 10 30
+zrevrange 0 -1
+zrevangebyscore 30 10
+zrem z
+zremrange z 0 1
+zremrangebyscore 10 30
+--hash
+hset user wang 1 zi 2 yang 3
+hget user wang
+hmget user wang zi yang
+hgetall user
+hkeys user
+hdel user
+hdel user wang
+hdel user wang zi
+hsetnx user wang
+hincrby user wang 8
+hexists user wnag
+--list
+lpush huang 1 2 3 4 5
+lpop huang
+rpush huang 2
+rpop huang
+lrange huang 0 -1
+blpop/brpop haung wang 10
+--set
+sadd li 1 2 3
+sadd mei 1 2 4
+smembers li
+spop li  3 (随机获取指定个数元素，并删除)
+sinter li mie (交集)
+sunion li mei
+sdiff li mei (有方向的,相同的去掉输出剩余的（第一个）)
+srem li 1
+sismember li 5
+
+

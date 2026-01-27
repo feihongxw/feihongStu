@@ -93,7 +93,7 @@ public class Service4All {
 
             // 4. 分页配置
             final long totalCount = getTotalCount(jdbcTemplate, tableName);
-            final int batchSize = 5000;
+            final int batchSize = 1000;
             final int totalBatches = (int) Math.ceil((double) totalCount / batchSize);
 
             // 5. 并发控制

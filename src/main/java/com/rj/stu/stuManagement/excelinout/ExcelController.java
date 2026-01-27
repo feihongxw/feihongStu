@@ -40,7 +40,7 @@ public class ExcelController {
     @UtimeAnnotation(add = true, tname = Utils.TABLENAME_EXCEL_DATA, type = Utils.TYPESELECT, describe = "exportExcel,导出数据")
     public void exportExcel(@RequestParam(defaultValue = "excel_data") String tname,HttpServletResponse response,RedirectAttributes redirectAttributes) throws Exception {
         try {
-            service4All.exportExcel4ThreadAq(response,tname);
+            service4All.exportExcel4ThreadAq(response,tname);//TODO 存在OOM
             redirectAttributes.addFlashAttribute("message", "数据导出成功！📥");
             redirectAttributes.addFlashAttribute("alertType", "success");
         } catch (Exception e) {

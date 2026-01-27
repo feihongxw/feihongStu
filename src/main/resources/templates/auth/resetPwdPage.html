@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重置密码 - 人员系统</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .reset-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 380px;
+            transition: transform 0.3s;
+        }
+        .reset-container:hover {
+            transform: translateY(-5px);
+        }
+        .reset-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 26px;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        .reset-title:after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: #4a90e2;
+            border-radius: 3px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #4a90e2;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .submit-btn:hover {
+            background-color: #3a80d2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .back-link:hover {
+            color: #4a90e2;
+            text-decoration: underline;
+        }
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .error-message {
+            background-color: #ffebee;
+            color: #e74c3c;
+        }
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2ecc71;
+        }
+        .password-requirements {
+            font-size: 12px;
+            color: #777;
+            margin-top: 5px;
+            padding-left: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="reset-container">
+    <div class="reset-title">重置密码</div>
+
+    <!-- 错误/成功消息显示 -->
+    <div class="message error-message" th:if="${error}" th:text="${error}"></div>
+    <div class="message success-message" th:if="${success}" th:text="${success}"></div>
+
+    <form action="/auth/updatePwd/" method="post">
+        <div class="form-group">
+            <label for="sname">人员姓名</label>
+            <input type="text" id="sname" name="sname" th:value="${sname}" placeholder="请输入您的姓名" required>
+        </div>
+
+        <div class="form-group">
+            <label for="spwd">新密码</label>
+            <input type="password" id="spwd" name="spwd" placeholder="请输入新密码" required minlength="6">
+            <div class="password-requirements">密码长度至少6位</div>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmSpwd">确认新密码</label>
+            <input type="password" id="confirmSpwd" name="confirmSpwd" placeholder="请再次输入新密码" required>
+        </div>
+
+        <button type="submit" class="submit-btn">重置密码</button>
+    </form>
+
+    <a href="/auth/login/" class="back-link">返回登录</a>
+</div>
+
+<script>
+    // 简单的密码确认验证
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const password = document.getElementById('spwd').value;
+        const confirmPassword = document.getElementById('confirmSpwd').value;
+
+        if (password !== confirmPassword) {
+            alert('两次输入的密码不一致！');
+            e.preventDefault();
+        }
+    });
+</script>
+</body>
+</html>

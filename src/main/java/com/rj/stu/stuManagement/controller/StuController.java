@@ -1,5 +1,6 @@
 package com.rj.stu.stuManagement.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.rj.stu.stuManagement.UploadFile.FileService;
 import com.rj.stu.stuManagement.anontation.*;
 import com.rj.stu.stuManagement.entity.*;
@@ -15,6 +16,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -44,7 +46,8 @@ public class StuController {
         return new ModelAndView("files");
     }
     @GetMapping("/login")
-    public ModelAndView login(Model model) {
+    public ModelAndView login(@RequestParam(value = "redirect", required = false) String redirectUrl,Model model) {
+        model.addAttribute("redirectUrl", redirectUrl); // 用于登录后跳转
         model.addAttribute("student", new Student());
         return new ModelAndView("login", "stumodel", model);
     }
@@ -76,12 +79,24 @@ public class StuController {
             modelAndView.addObject("msg", "用户名或者密码错误");
             modelAndView.setViewName("login");
         }
+        // Sa-Token登录（设备维度隔离）
+        StpUtil.login(student.getSno(), "PC");
         return modelAndView;
     }
 
+
     //    查询
     @RequestMapping("/Display")
-    public ModelAndView Display(HttpServletRequest hr) throws IOException {
+    public ModelAndView Display(HttpServletRequest hr, Model model) throws IOException {
+        if(!StpUtil.isLogin()) {
+            return new ModelAndView("redirect:/login");
+        }
+        StpUtil.checkLogin();
+
+        // 2. Sa-Token 获取当前登录用户信息
+        Object loginId = StpUtil.getLoginId(); // 获取登录ID
+        String loginType = StpUtil.getLoginType(); // 登录类型（可选）
+        model.addAttribute("loginUser", StpUtil.getSession().get("user")); // 可根据你的用户存储方式调整
         String sname=hr.getParameter("sname");
         sname = (sname == null || sname.trim().isEmpty()) ? null : sname;
         String sageParam = hr.getParameter("sage"); // 先获取参数值
@@ -113,6 +128,9 @@ public class StuController {
     @Bak4All(tname = Utils.TABLENAME_STU, type = Utils.TYPEDEL, keyid = Utils.TABLENAME_STU_KEY, insertValus = BakAll.BAKALL4STU,dygx = BakAll.BAKALL4STU20)
     @CaptureSql
     public ModelAndView del(HttpServletRequest request) {
+        if(!StpUtil.isLogin()) {
+            return new ModelAndView("redirect:/login");
+        }
         int sno = Integer.parseInt(request.getParameter("sno"));
         if(sno==1){
             //admin用户禁止删除
@@ -120,7 +138,7 @@ public class StuController {
         }
         String id = "stu:" + sno;
         //查询缓存中是否存在，若存在则删除redisUtils.remove(id)方法中有先判断是否存在
-        redisUtils.remove(id);
+        //redisUtils.remove(id);
         stuInterface.Del(sno);
         fileService.deleteByOwnerId(sno);
         return new ModelAndView("redirect:/Display");
@@ -145,13 +163,18 @@ public class StuController {
     @GetMapping("/detail")
     public ModelAndView detail(HttpServletRequest request, RedirectAttributes redirectAttributes,Model model) {
         redirectAttributes.addFlashAttribute("sno", request.getParameter("sno"));
+        if(!StpUtil.isLogin()) {
+            return new ModelAndView("redirect:/login");
+        }
         return new ModelAndView("redirect:/files");
     }
     //    更新
     @GetMapping("/sendsno")
     public ModelAndView sendsno(HttpServletRequest request, Model model) throws IOException {
 
-
+        if(!StpUtil.isLogin()) {
+            return new ModelAndView("redirect:/login");
+        }
         int sno = Integer.parseInt(request.getParameter("sno"));
         Student student = stuInterface.selectByPrimaryKey(sno);
         model.addAttribute("student", student);
@@ -160,6 +183,9 @@ public class StuController {
     @PostMapping("/update")
     public ModelAndView update(Student student) {
         stuInterface.Update(student);
+        if(!StpUtil.isLogin()) {
+            return new ModelAndView("redirect:/login");
+        }
         return new ModelAndView("redirect:/Display");
     }
 
