@@ -1,0 +1,2 @@
+在pom同级目录下,在idea中或者目录下cmd命令，执行以下命令，完成后生成的jar包在target目录ixa
+mvn clean package

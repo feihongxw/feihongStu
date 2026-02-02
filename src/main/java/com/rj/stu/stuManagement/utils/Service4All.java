@@ -93,21 +93,19 @@ public class Service4All {
 
             // 4. 分页配置
             final long totalCount = getTotalCount(jdbcTemplate, tableName);
-            final int batchSize = 1000;
+            final int batchSize = 5000;
             final int totalBatches = (int) Math.ceil((double) totalCount / batchSize);
 
             // 5. 并发控制
             final AtomicInteger rowCounter = new AtomicInteger(1);
             final CountDownLatch latch = new CountDownLatch(totalBatches);
-            final ExecutorService executor = Executors.newFixedThreadPool(
-                    Math.min(8, Runtime.getRuntime().availableProcessors())
-            );
+
             // 6. 批处理任务
             for (int batch = 0; batch < totalBatches; batch++) {
                 final int currentBatch = batch;
                 executor.execute(() -> {
 
-                    try (Connection batchConn = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASSWORD)) {
+                    try {
                         String sql = String.format(
                                 "SELECT %s FROM %s ORDER BY %s LIMIT %d OFFSET %d",
                                 dczd,tableName, keyId, batchSize, currentBatch * batchSize
@@ -444,23 +442,7 @@ public class Service4All {
             return row;
         });
     }
-//    private static List<Object[]> queryData(Connection connection, String sql) throws SQLException {
-//        List<Object[]> dataList = new ArrayList<>();
-//        try (Statement stmt = connection.createStatement();
-//             ResultSet rs = stmt.executeQuery(sql)) {
-//            ResultSetMetaData metaData = rs.getMetaData();
-//            int columnCount = metaData.getColumnCount();
-//
-//            while (rs.next()) {
-//                Object[] row = new Object[columnCount];
-//                for (int i = 1; i <= columnCount; i++) {
-//                    row[i - 1] = rs.getObject(i);
-//                }
-//                dataList.add(row);
-//            }
-//        }
-//        return dataList;
-//    }
+
 
     /**
      * 写入 Excel
