@@ -8,23 +8,29 @@ import java.util.Map;
 
 @Service
 public interface StuInterface {
-//    查询
+    //    查询
     List<Student> QuertAll();
-//    按照学号来查询学生信息
+
+    //    按照学号来查询学生信息
     Student selectByPrimaryKey(Integer sno);
+
     //按照学生姓名查询
     Student selectBySname(String sname);
-//    新增
+
+    //    新增
     boolean Add(Student student);
-//    删除
+
+    //    删除
     boolean Del(int sno);
-//    修改
+
+    //    修改
     boolean Update(Student student);
-    boolean BatchUpdateSpwd(List<Map<String,String>> mapList);
+
+    boolean BatchUpdateSpwd(List<Map<String, String>> mapList);
 
     Student queryProcedureBySname(String sname);
 
-    List<Student> QuertByContion(String sname,int sage,String address);
+    List<Student> QuertByContion(String sname, int sage, String address);
 
     boolean UpdatePwd(Student student);
 }
