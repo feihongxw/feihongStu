@@ -1,6 +1,7 @@
 package com.rj.stu.stuManagement;
 
 import lombok.extern.slf4j.Slf4j;
+import org.dromara.x.file.storage.spring.EnableFileStorage;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @Slf4j
 @EnableAspectJAutoProxy(exposeProxy = true)
 @EnableTransactionManagement
+@EnableFileStorage
 public class StuManagementApplication {
 
 	public static void main(String[] args) {

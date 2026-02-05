@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
+import java.util.Optional;
 import javax.persistence.criteria.Predicate;
 import java.util.List;
 
@@ -64,4 +64,5 @@ public interface FileRepository extends JpaRepository<FileEntity, Long> , JpaSpe
     @Modifying
     @Query("DELETE FROM FileEntity f WHERE f.ownerId = :ownerId")
     void deleteByOwnerId(@Param("ownerId")Integer ownerId);
+    Optional<FileEntity> findByFileNameAndMd5Hash(String fileName, String md5Hash);
 }

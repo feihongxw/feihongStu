@@ -1,9 +1,10 @@
 package com.rj.stu.stuManagement.UploadFile;
 
-import com.rj.stu.stuManagement.anontation.Log;
 import com.rj.stu.stuManagement.utils.Utils;
 import com.rj.stu.stuManagement.utime.UtimeAnnotation;
 import lombok.extern.slf4j.Slf4j;
+import org.dromara.x.file.storage.core.FileInfo;
+import org.dromara.x.file.storage.core.FileStorageService;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -30,17 +31,33 @@ import java.util.List;
 public class FileController {
     private final FileService fileService;
     private final FileRepository fileRepository;
+    private final FileServiceNew fileServiceNew;
 
-    public FileController(FileService fileService, FileRepository fileRepository) {
+    private final FileStorageService fileStorageService;//注入实列
+
+    public FileController(FileService fileService, FileRepository fileRepository, FileServiceNew fileServiceNew, FileStorageService fileStorageService) {
         this.fileService = fileService;
         this.fileRepository = fileRepository;
+        this.fileServiceNew = fileServiceNew;
+        this.fileStorageService = fileStorageService;
     }
+
+    /**
+     * 上传文件
+     */
+    //@PostMapping("/uploadx")
+    public String upload(MultipartFile file) {
+        //只需要这一行代码即可上传成功
+        fileStorageService.of(file).upload();
+        return "redirect:/files";
+    }
+
 
     // 显示文件上传页面和文件列表
     @GetMapping
-    public String showFiles( @ModelAttribute("sno") String sno, Model model, RedirectAttributes redirectAttributes) {
+    public String showFiles(@ModelAttribute("sno") String sno, Model model, RedirectAttributes redirectAttributes) {
         List<FileEntity> files;
-        if (!sno.isEmpty()){
+        if (!sno.isEmpty()) {
             //查指定ownerid
             //files = fileService.findFilesByOwnerId(Integer.parseInt(sno));
 
@@ -51,8 +68,8 @@ public class FileController {
             //files=fileService.getFilesByOwner(Integer.parseInt(sno));
 
             //查指定ownerid或者ownerid空的，使用Specification的动态查询,加排序
-            files=fileService.findByOwnerIdOrNullWithOrder(Integer.parseInt(sno));
-        }else{//存在问题，浏览器地址栏将sno参数去掉，就可以查询到所有数据 TODO
+            files = fileService.findByOwnerIdOrNullWithOrder(Integer.parseInt(sno));
+        } else {//存在问题，浏览器地址栏将sno参数去掉，就可以查询到所有数据 TODO
             files = fileService.getAllFiles();
         }
         redirectAttributes.addFlashAttribute("sno", sno);
@@ -64,13 +81,18 @@ public class FileController {
 
     // 处理文件上传
     @PostMapping("/upload")
-    @UtimeAnnotation(add = true, tname = Utils.TABLENAME_FILES, type =  Utils.TYPEINSERT, describe = "uploadFile")
-    public String uploadFile(RedirectAttributes redirectAttributes,@RequestParam("sno") String sno,@RequestParam("file") MultipartFile file, Model model) {
+    @UtimeAnnotation(add = true, tname = Utils.TABLENAME_FILES, type = Utils.TYPEINSERT, describe = "uploadFile")
+    public String uploadFile(RedirectAttributes redirectAttributes, @RequestParam("sno") String sno, @RequestParam("file") MultipartFile file, Model model, HttpServletRequest request) {
         try {
-            if(sno.isEmpty()){
+            if (sno.isEmpty()) {
+                long startByte = 0;
+                if (request.getHeader("Range") != null) {
+                    startByte = Long.parseLong(request.getHeader("Range").split("=")[1].split("-")[0]);
+                }
                 fileService.uploadFile(file);
-            }else {
-                fileService.uploadFile(file,sno);
+                //fileServiceNew.uploadFile(file,startByte);
+            } else {
+                fileService.uploadFile(file, sno);
             }
             redirectAttributes.addFlashAttribute("sno", sno);
             redirectAttributes.addFlashAttribute("success", "文件上传成功!");
@@ -83,7 +105,7 @@ public class FileController {
 
     // 处理文件下载
     @GetMapping("/download/{id}")
-    @UtimeAnnotation(add = true, tname = Utils.TABLENAME_FILES, type =  Utils.TYPESELECT, describe = "downloadFile")
+    @UtimeAnnotation(add = true, tname = Utils.TABLENAME_FILES, type = Utils.TYPESELECT, describe = "downloadFile")
     public ResponseEntity<Resource> downloadFile(@PathVariable Long id) throws IOException {
         try {
             // 1. 从数据库获取文件记录
@@ -121,12 +143,12 @@ public class FileController {
     }
 
     @PostMapping("/delete/{id}")
-    @UtimeAnnotation(add = true, tname = Utils.TABLENAME_FILES, type =  Utils.TYPEDEL, describe = "deleteFile")
-    public String  deleteFile(@RequestParam("sno") String sno,@PathVariable Long id,RedirectAttributes redirectAttributes) throws IOException {
-        if(sno.isEmpty()){
+    @UtimeAnnotation(add = true, tname = Utils.TABLENAME_FILES, type = Utils.TYPEDEL, describe = "deleteFile")
+    public String deleteFile(@RequestParam("sno") String sno, @PathVariable Long id, RedirectAttributes redirectAttributes) throws IOException {
+        if (sno.isEmpty()) {
             redirectAttributes.addFlashAttribute("error", "无主文件不可删除");
             return "redirect:/files";
-        }else {
+        } else {
             fileService.deleteFileById(id);
         }
         redirectAttributes.addFlashAttribute("sno", sno);
