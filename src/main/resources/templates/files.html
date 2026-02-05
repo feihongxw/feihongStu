@@ -92,6 +92,16 @@
                 </a>
             </div>
         </form>
+        <form th:action="@{/files/uploadx}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="sno" th:value="${sno}">
+            <div class="mb-3">
+                <input type="file" class="form-control" name="file" required>
+            </div>
+            <div class="d-flex justify-content-start">
+                <button type="submit" class="btn btn-primary me-2">Upload</button>
+
+            </div>
+        </form>
     </div>
 
     <!-- 文件列表 -->
@@ -130,7 +140,8 @@
 
                         <!-- 当sno=1时显示所有删除按钮 -->
                         <span th:if="${sno == '1'}">
-                            <form th:action="@{/files/delete/{id}(id=${file.fileId})}" method="post" style="display: inline-block;">
+                            <form th:action="@{/files/delete/{id}(id=${file.fileId})}" method="post"
+                                  style="display: inline-block;">
                                 <input type="hidden" name="sno" th:value="${sno}">
                                 <button type="submit" class="btn btn-sm btn-danger"
                                         onclick="return confirm('Are you sure you want to delete this file?');">
@@ -142,7 +153,8 @@
                         <!-- 其他sno值时，仅文件所有者可以删除 -->
                         <span th:unless="${sno == '1'}">
                             <span th:if="${file.ownerId != null}">
-                                <form th:action="@{/files/delete/{id}(id=${file.fileId})}" method="post" style="display: inline-block;">
+                                <form th:action="@{/files/delete/{id}(id=${file.fileId})}" method="post"
+                                      style="display: inline-block;">
                                     <input type="hidden" name="sno" th:value="${sno}">
                                     <button type="submit" class="btn btn-sm btn-danger"
                                             onclick="return confirm('Are you sure you want to delete this file?');">
